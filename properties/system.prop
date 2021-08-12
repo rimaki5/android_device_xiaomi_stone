@@ -116,6 +116,7 @@ ro.incremental.enable=true
 
 # Telephony & RIL
 DEVICE_PROVISIONED=1
+persist.vendor.qti.telephony.vt_cam_interface=2
 persist.rild.nitz_long_ons_0=
 persist.rild.nitz_long_ons_1=
 persist.rild.nitz_long_ons_2=
