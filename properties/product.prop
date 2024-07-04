@@ -13,6 +13,7 @@ audio.sys.routing.latency=0
 av.offload.enable=true
 
 # Bluetooth
+bluetooth.device_id.vendor_id=0x001D
 bluetooth.profile.battery.enabled=true
 bluetooth.profile.leaudio.enabled=true
 bluetooth.profile.volume.control.enabled=true
