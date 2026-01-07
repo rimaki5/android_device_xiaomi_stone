@@ -131,3 +131,4 @@ rild.libpath=/vendor/lib64/libril-qc-hal-qmi.so
 ro.telephony.default_network=26,26
 telephony.lteOnCdmaDevice=1
 persist.vendor.radio.atfwd.start=true
+persist.vendor.radio.ue_imei_in_sip=1
