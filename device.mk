@@ -253,7 +253,6 @@ PRODUCT_PACKAGES += \
     android.hardware.ir-service.lineage
 
 # Kernel
-PRODUCT_ENABLE_UFFD_GC := true
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 # Keymaster
