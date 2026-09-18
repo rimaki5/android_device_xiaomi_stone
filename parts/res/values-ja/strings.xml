@@ -1,223 +1,272 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-
-    
     <string name="thermal_title">サーマルプロファイル</string>
     <string name="thermal_summary">最適なパフォーマンスのためにアプリごとのプロファイルを調整します</string>
+    <string name="thermal_global_title">グローバルサーマルプロファイル</string>
+    <string name="thermal_global_summary">個別設定のないアプリに適用される基本プロファイル</string>
+    <string name="thermal_global_per_app">アプリごと</string>
     <string name="thermal_default">最適化なし</string>
     <string name="thermal_benchmark">パフォーマンス</string>
-    <string name="thermal_browser">Browser</string>
-    <string name="thermal_camera">Camera</string>
-    <string name="thermal_dialer">Dialer</string>
-    <string name="thermal_gaming">Gaming</string>
-    <string name="thermal_navigation">Navigation</string>
-    <string name="thermal_streaming">Streaming</string>
-    <string name="thermal_video">Video</string>
-
-    
+    <string name="thermal_browser">ブラウザ</string>
+    <string name="thermal_camera">カメラ</string>
+    <string name="thermal_dialer">電話</string>
+    <string name="thermal_gaming">ゲーム</string>
+    <string name="thermal_navigation">ナビゲーション</string>
+    <string name="thermal_streaming">ストリーミング</string>
+    <string name="thermal_video">動画</string>
     <string name="refresh_title">アプリごとのリフレッシュレート</string>
     <string name="refresh_summary">特定のアプリの最大リフレッシュレートを設定します</string>
     <string name="refresh_default">デフォルト</string>
-    <string name="refresh_standard">60Hz</string>
-    <string name="refresh_extreme">120Hz</string>
     <string name="refresh_land">横向き時に60Hz</string>
-
-    
-   <string name="clear_speaker_title">スピーカーのクリーニング</string>
-   <string name="clear_speaker_summary">30秒間のオーディオを再生してスピーカーを清掃します</string>
-   <string name="clear_speaker_description">Run this feature once or twice if you find that your speaker is lightly blocked by dust. Set media volume to maximum.\n\nIf the speaker is blocked heavily, run this feature 2-5 times while shaking your device with the speaker facing downwards.</string>
-
-    
+    <string name="clear_speaker_title">スピーカーのクリーニング</string>
+    <string name="clear_speaker_summary">30秒間のオーディオを再生してスピーカーを清掃します</string>
+    <string name="clear_speaker_description">スピーカーがほこりで軽く詰まっている場合は、この機能を1、2回実行してください。メディアの音量を最大に設定してください。\n\nスピーカーがひどく詰まっている場合は、スピーカーを下に向けてデバイスを振りながら、この機能を2〜5回実行してください。</string>
+    <string name="hbm_fragment_title">高輝度モード</string>
+    <string name="hbm_fragment_summary">HBM の設定</string>
+    <string name="hbm_mode_summary">ピーク輝度を有効にする</string>
+    <string name="auto_hbm_title">自動 HBM</string>
+    <string name="auto_hbm_summary">太陽光に基づいてピーク輝度を有効にする</string>
+    <string name="auto_hbm_threshold_title">しきい値</string>
+    <string name="auto_hbm_threshold_summary">しきい値 (lux)</string>
+    <string name="hbm_disable_time_title">無効化の遅延</string>
+    <string name="hbm_disable_time_summary">無効化の遅延 (秒)</string>
+    <string name="hbm_mode_warning">高輝度モードを長時間使用するとディスプレイが損傷する可能性があります</string>
+    <string name="dc_dimming_enable_title">DC 調光</string>
+    <string name="dc_dimming_enable_summary">低照度環境での目の疲れを軽減します</string>
+    <string name="dc_dimming_enable_summary_not_supported">DC 調光は現在カーネルによってサポートされていません</string>
     <string name="fastcharge_bypass_title">バイパス充電</string>
     <string name="fastcharge_bypass_summary">充電器からデバイスに直接給電します (バッテリーの劣化を抑えます)</string>
-    <string name="fastcharge_bypass_warning">Warning: Bypass charging may cause unstable power delivery in some cases. Use at your own risk!</string>
-    <string name="fastcharge_bypass_unavailable">Bypass charging not supported on this device</string>
-
-    
-    <string name="kamis_stuff_title">Kamis Stuff</string>
-    <string name="kamis_stuff_summary">Bricking Time!</string>
-
-    
-    <string name="useless_mode_title">Useless Mode</string>
-    <string name="useless_mode_summary">Toggle this for absolutely no reason</string>
-    <string name="useless_mode_enabled_summary">Useless mode is ON - Expect random buzzing and flickering!</string>
-    <string name="useless_mode_disabled_summary">Useless mode is OFF - Your device remains boringly normal</string>
-    <string name="useless_info_category">Information</string>
-    <string name="useless_info_title">About Useless Mode</string>
-    <string name="useless_info_summary">This toggle does absolutely nothing useful. It exists purely for entertainment purposes and may cause random vibrations, screen flickering, and existential confusion. No actual device functionality is affected.</string>
-    <string name="useless_mode_warning_title">⚠️ Useless Mode Warning</string>
-    <string name="useless_mode_status_title">🎉 Useless Mode Status</string>
-    <string name="useless_mode_accept">I Accept the Uselessness</string>
-    <string name="useless_mode_cancel">Cancel</string>
-    <string name="useless_mode_amazing">Amazing!</string>
-
-    
+    <string name="fastcharge_bypass_unavailable">このデバイスではバイパス充電はサポートされていません</string>
+    <string name="useless_mode_title">無駄モード</string>
+    <string name="useless_mode_summary">理由もなくこれを切り替えます</string>
+    <string name="useless_mode_enabled_summary">無駄モードが有効です - ランダムな振動と画面のちらつきをお楽しみください！</string>
+    <string name="useless_mode_disabled_summary">無駄モードが無効です - デバイスは退屈なほど正常なままです</string>
+    <string name="useless_info_category">情報</string>
+    <string name="useless_info_title">無駄モードについて</string>
+    <string name="useless_info_summary">このトグルは全く役に立ちません。純粋に娯楽目的で存在し、ランダムな振動、画面のちらつき、存在への疑問を引き起こす可能性があります。実際のデバイス機能には影響しません。</string>
+    <string name="useless_mode_warning_title">⚠️ 無駄モードの警告</string>
+    <string name="useless_mode_status_title">🎉 無駄モードのステータス</string>
+    <string name="useless_mode_accept">無駄を受け入れます</string>
+    <string name="useless_mode_cancel">キャンセル</string>
+    <string name="useless_mode_amazing">素晴らしい！</string>
     <string name="kernel_manager_title">カーネルマネージャー</string>
-    <string name="kernel_manager_summary">CPU周波数とガバナーの管理</string>
-    <string name="cpu_governor_title">CPU Governor</string>
-    <string name="cpu_governor_summary">Current: %s</string>
-    <string name="cpu_min_freq_title">Minimum Frequency</string>
-    <string name="cpu_max_freq_title">Maximum Frequency</string>
-    <string name="efficiency_cluster_title">Efficiency Cluster</string>
-    <string name="performance_cluster_title">Performance Cluster</string>
-    <string name="kernel_info_category">Information</string>
-    <string name="kernel_info_title">About Kernel Manager</string>
-    <string name="kernel_info_summary">Manage CPU governor and frequency scaling for all CPU clusters. Changes may affect performance and battery life.</string>
-    <string name="apply_settings">Apply Settings</string>
-    <string name="reset_settings">Reset to Default</string>
-    <string name="settings_applied">Settings applied successfully</string>
-    <string name="settings_reset">Settings reset to default</string>
-
-    
-    <string name="dirac_enable">Enable dirac</string>
+    <string name="kernel_manager_summary">CPU・GPU・メモリの監視と調整</string>
+    <string name="cpu_governor_title">CPUガバナー</string>
+    <string name="cpu_min_freq_title">最小周波数</string>
+    <string name="cpu_max_freq_title">最大周波数</string>
+    <string name="efficiency_cluster_title">高効率クラスター</string>
+    <string name="performance_cluster_title">高性能クラスター</string>
+    <string name="settings_applied">設定が正常に適用されました</string>
+    <string name="settings_reset">設定をデフォルトに戻しました</string>
+    <string name="dirac_enable">Diracを有効化</string>
     <string name="dirac_title">Dirac™ サウンド</string>
-    <string name="dirac_summary">オーディオ品質の最適化</string>
-    <string name="dirac_headset_title">Choose headphones type</string>
-    <string name="dirac_preset_title">Choose a preset</string>
-    <string name="dirac_hifi_enable_title">Enable Hi-fi</string>
-    <string name="dirac_hifi_title">Hi-Fi</string>
-    <string name="dirac_hifi_summary">Decrease noise and Distortion and increase audio quality</string>
-
-    
-    <string name="dirac_headset_default">Default</string>
-    <string name="dirac_headset_earbuds">Mi Earbuds</string>
-    <string name="dirac_headset_in_ear_2013">Mi In-Ear (2013)</string>
-    <string name="dirac_headset_piston_1">Mi Piston-1</string>
-    <string name="dirac_headset_general">General</string>
-    <string name="dirac_headset_general_inear">General In-Ear</string>
-    <string name="dirac_headset_piston_basic">Basic Edition</string>
-    <string name="dirac_headset_piston_2">Mi Piston-2</string>
-    <string name="dirac_headset_piston_standard">Standard Edition</string>
-    <string name="dirac_headset_headphone">Mi Headphones</string>
-    <string name="dirac_headset_piston_youth">Youth Edition</string>
-    <string name="dirac_headset_piston_color">Color Edition</string>
-    <string name="dirac_headset_in_ear">Mi In-Ear</string>
-    <string name="dirac_headset_capsule">Mi Capsule</string>
-    <string name="dirac_headset_in_ear_pro">Mi In-Ear Pro</string>
-    <string name="dirac_headset_comfort">Mi Comfort</string>
-    <string name="dirac_headset_reduction_noise">Mi Noise Cancelling Type-C</string>
-    <string name="dirac_headset_cancelling">Mi Noise Cancelling 3.5mm</string>
-    <string name="dirac_headset_half_in_ear">Mi Half In-Ear</string>
-    <string name="dirac_headset_in_ear2">Mi In-Ear 2</string>
-    <string name="dirac_headset_earphone_basic">Mi Earphones Basic</string>
-    <string name="dirac_headset_earphone">Mi Earphones</string>
-    <string name="dirac_headset_ear_four">Mi Quadruple Driver Earphones</string>
-    <string name="dirac_headset_piston_typec">Mi In-Ear Headphones (Type-C)</string>
-    <string name="dirac_headset_bluetooth_collar">Mi Bluetooth Neckband</string>
-    <string name="dirac_headset_bluetooth_linefree">Mi Bluetooth Earphones</string>
-    <string name="dirac_headset_redmi_earphones">Redmi Earphones</string>
-    <string name="dirac_headset_dual_driver_in_ear">Mi Dual Driver In-ear Earphones</string>
-
-    
-    <string name="dirac_preset_default">Default</string>
-    <string name="dirac_preset_rock">Rock</string>
-    <string name="dirac_preset_jazz">Jazz</string>
-    <string name="dirac_preset_pop">Pop</string>
-    <string name="dirac_preset_classical">Classical</string>
-    <string name="dirac_preset_hiphop">Hip Hop</string>
-    <string name="dirac_preset_blues">Blues</string>
-    <string name="dirac_preset_electronic">Electronic</string>
-    <string name="dirac_preset_country">Country</string>
-    <string name="dirac_preset_dance">Dance</string>
-    <string name="dirac_preset_metal">Metal</string>
-    <string name="dirac_preset_bass_booster">Bass Booster</string>
-    <string name="dirac_preset_live">Live</string>
-    <string name="dirac_preset_balanced">Balanced</string>
-    <string name="dirac_preset_bass_reduction">Bass Reduction</string>
-    <string name="dirac_preset_treble_reduction">Treble Reduction</string>
-    <string name="dirac_preset_soft_bass">Soft Bass</string>
-    <string name="dirac_preset_soft_treble">Soft Treble</string>
-
-    
-    <string name="music_headset_scenario_select">Choose scene</string>
-    <string name="music_headset_scenario_intelligent">Smart</string>
-    <string name="music_headset_scenario_music">Music</string>
-    <string name="music_headset_scenario_video">Video</string>
-    <string name="music_headset_scenario_vocal">Voice</string>
-
-    
-    <string name="upscale_title">アプリごとのアップスケーリング</string>
-    <string name="upscale_summary">Set resolution for specific applications</string>
-    <string name="upscale_default">Native</string>
-    <string name="upscale_480p">480p</string>
-    <string name="upscale_540p">540p</string>
-    <string name="upscale_720p">720p</string>
-    <string name="upscale_1080p">1080p</string>
-    <string name="upscale_1_5k">1.5K</string>
-
-    
+    <string name="dirac_summary">音質を最適化します</string>
+    <string name="dirac_headset_title">ヘッドホンの種類を選択</string>
+    <string name="dirac_preset_title">プリセットを選択</string>
+    <string name="dirac_hifi_enable_title">Hi-Fiを有効化</string>
+    <string name="dirac_hifi_summary">ノイズと歪みを抑え、音質を向上させます</string>
+    <string name="dirac_headset_general_inear">一般的なインイヤー</string>
+    <string name="dirac_headset_piston_basic">ベーシック版</string>
+    <string name="dirac_headset_piston_standard">スタンダード版</string>
+    <string name="dirac_headset_piston_youth">ユース版</string>
+    <string name="dirac_headset_piston_color">カラー版</string>
+    <string name="dirac_preset_default">デフォルト</string>
+    <string name="dirac_preset_classical">クラシック</string>
+    <string name="dirac_preset_electronic">エレクトロニック</string>
+    <string name="dirac_preset_bass_booster">低音強調</string>
+    <string name="dirac_preset_live">ライブ</string>
+    <string name="dirac_preset_balanced">バランス</string>
+    <string name="dirac_preset_bass_reduction">低音抑制</string>
+    <string name="dirac_preset_treble_reduction">高音抑制</string>
+    <string name="dirac_preset_soft_bass">ソフトベース</string>
+    <string name="dirac_preset_soft_treble">ソフトトレブル</string>
+    <string name="music_headset_scenario_select">シーンを選択</string>
+    <string name="music_headset_scenario_intelligent">スマート</string>
+    <string name="music_headset_scenario_music">音楽</string>
+    <string name="music_headset_scenario_video">動画</string>
+    <string name="music_headset_scenario_vocal">音声</string>
+    <string name="upscale_title">アプリごとの解像度</string>
+    <string name="upscale_summary">特定のアプリの解像度を設定します</string>
+    <string name="upscale_default">ネイティブ解像度</string>
     <string name="fps_info_title">FPS情報</string>
     <string name="fps_info_summary">現在のFPSをオーバーレイ表示します</string>
-
-    
     <string name="high_touch_polling_title">高タッチポーリングレート</string>
-    <string name="high_touch_polling_summary">Increase touch screen polling rate for faster response</string>
-
-    
+    <string name="high_touch_polling_summary">タッチスクリーンのポーリングレートを上げて応答性を高めます</string>
     <string name="system_resolution_title">システム解像度</string>
-    <string name="system_resolution_summary">Baseline applied system-wide: %1$s</string>
-    <string name="system_resolution_summary_setting">Baseline applied system-wide</string>
-    <string name="system_resolution_note">Per-app resolution rules override the baseline while those apps are in the foreground</string>
-    <string name="resolution_default">1080p</string>
-    <string name="resolution_480p">480p</string>
-    <string name="resolution_540p">540p</string>
-    <string name="resolution_720p">720p</string>
-    <string name="resolution_1_5k">1.5K</string>
+    <string name="system_resolution_summary">システム全体に適用される基準: %1$s</string>
+    <string name="system_resolution_summary_setting">システム全体に適用される基準</string>
+    <string name="system_resolution_note">アプリごとの解像度ルールは、そのアプリがフォアグラウンドにある間、システム基準を上書きします</string>
+    <string name="advanced_settings_kcal">ディスプレイの色調整</string>
+    <string name="kcal_summary">画面の色温度、彩度、コントラスト、色相を調整します</string>
+    <string name="cat_colormanagement">カラー設定</string>
+    <string name="cat_calibration">画面キャリブレーション</string>
+    <string name="set_on_boot">起動時に適用</string>
+    <string name="color_red">赤</string>
+    <string name="color_green">緑</string>
+    <string name="color_blue">青</string>
+    <string name="saturation">彩度</string>
+    <string name="value">明度</string>
+    <string name="contrast">コントラスト</string>
+    <string name="hue">色相</string>
+    <string name="grayscale">グレースケール表示</string>
+    <string name="presets_dialog_title">プリセットを選択</string>
+    <string name="kcal_reset">リセット</string>
+    <string name="sysfs_node_unavailable">このデバイスではサポートされていません</string>
+    <string name="charging_control_title">充電コントロール</string>
+    <string name="charging_control_summary">充電制限を設定し、充電動作をカスタマイズします</string>
+    <string name="charging_control_mode_title">充電オプション</string>
+    <string name="charging_control_mode_limit_summary">充電を指定したパーセントまで制限します</string>
+    <string name="charging_control_limit_title">充電制限</string>
+    <string name="charging_control_limit_summary">バッテリーが目標に達したら充電を停止します</string>
+    <string name="refresh_tile_title">リフレッシュレート</string>
+    <string name="dt2w_enable_title">ダブルタップでスリープ解除</string>
+    <string name="dt2w_enable_summary">画面をダブルタップしてデバイスをスリープ解除します</string>
+    <string name="tab_display">ディスプレイ</string>
+    <string name="tab_audio">オーディオ</string>
+    <string name="tab_system">システム</string>
+    <string name="search_apps_hint">アプリを検索…</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_apply">適用</string>
+    <string name="touch_feature_title">タッチ機能</string>
+    <string name="touch_feature_summary">タッチ感度、安定性、エッジ誤タッチ防止を調整します</string>
+    <string name="touch_feature_game_mode_title">ゲームタッチモード</string>
+    <string name="touch_feature_tuning_section">タッチ調整</string>
+    <string name="touch_feature_sensitivity_title">タッチ感度</string>
+    <string name="touch_feature_sensitivity_summary">スワイプやタップの応答感度を調整します</string>
+    <string name="touch_feature_tolerance_title">タッチ安定性</string>
+    <string name="touch_feature_tolerance_summary">連打や連続タップ時のブレを軽減します</string>
+    <string name="touch_feature_edge_filter_title">エッジ誤タッチ防止</string>
+    <string name="touch_feature_edge_filter_summary">画面端での意図しないタッチを無視します</string>
+    <string name="touch_feature_edge_off">オフ</string>
+    <string name="touch_feature_edge_low">低</string>
+    <string name="touch_feature_edge_medium">中</string>
+    <string name="touch_feature_edge_high">高</string>
+    <string name="touch_feature_level_format">レベル %1$d</string>
+    <string name="touch_feature_reset_defaults">デフォルトに戻す</string>
+    <string name="touch_feature_info_footer">ハードウェアのタッチ感度、安定性、エッジ誤タッチ防止を適用するには、ゲームタッチモードを有効にしてください。</string>
+    <string name="touch_feature_unavailable">このデバイスでは Xiaomi Touch Feature HAL を利用できません。</string>
+    <string name="display_color_title">画面カラープロファイル</string>
+    <string name="display_color_summary">Xiaomi DisplayFeature によるハードウェア色補正</string>
+    <string name="display_color_profile_title">カラープロファイル</string>
+    <string name="display_color_profile_summary">パネルの色域と彩度プリセットを選択します</string>
+    <string name="display_color_default">システムデフォルト</string>
+    <string name="display_color_vivid">鮮やか</string>
+    <string name="display_color_saturated">強調</string>
+    <string name="display_color_standard">標準</string>
+    <string name="display_color_original">オリジナル</string>
+    <string name="display_color_aod_standard_title">AOD 時に標準を使用</string>
+    <string name="display_color_aod_standard_summary">Always-On Display 中に黒ピクセルがうっすら発光するのを防ぎます</string>
+    <string name="display_color_disclaimer_title">互換性に関する注意</string>
+    <string name="display_color_disclaimer_summary">この機能は Xiaomi の DisplayFeature HAL を使用しており、主に AOSP 系 ROM 向けです。ColorOS や HyperOS では ROM 側の表示エンジンによって上書きされるか、動作しない場合があります。色味が不自然な場合は KCAL との併用を避けてください。</string>
+    <string name="display_color_unavailable">このデバイスでは Xiaomi DisplayFeature HAL を利用できません。</string>
+    <!-- About -->
+    <string name="about_title">このアプリについて</string>
+    <string name="about_maintainer_title">メンテナー</string>
+    <string name="about_credits_category">クレジット・謝辞</string>
+    <string name="about_source_category">ソースコード</string>
+    <string name="about_license_title">ライセンス</string>
+    <string name="about_third_party_licenses">サードパーティライセンス</string>
+    <string name="about_bg_effect_title">背景エフェクト</string>
+    <string name="about_bg_effect_variant">エフェクトの種類</string>
+    <string name="about_bg_effect_dynamic">ダイナミック背景</string>
+    <string name="about_bg_effect_fullscreen">全画面背景</string>
 
-    
-    <string name="device_kcal_title">ディスプレイキャリブレーション</string>
-    <string name="device_kcal_summary">KCALを使用したディスプレイの色調整</string>
-    <string name="advanced_settings_kcal">Display Color Calibration</string>
-    <string name="kcal_summary">Control display color temperature, saturation, contrast and hue</string>
-    <string name="cat_colormanagement">Color Settings</string>
-    <string name="cat_calibration">Display Calibration</string>
+    <!-- System Monitor (Kernel Manager) -->
+    <string name="action_reset">リセット</string>
+    <string name="sysmon_section_cpu">CPU</string>
+    <string name="sysmon_section_cpu_settings">CPU設定</string>
+    <string name="sysmon_section_gpu">GPU</string>
+    <string name="sysmon_section_memory">メモリ</string>
+    <string name="sysmon_section_battery">バッテリー</string>
+    <string name="sysmon_section_system">システム</string>
+    <string name="sysmon_na">N/A</string>
+    <string name="sysmon_offline">オフライン</string>
+    <string name="sysmon_cpu_core_label">CPU %d</string>
+    <string name="sysmon_cpu_load">システム負荷</string>
+    <string name="sysmon_cpu_cluster_max">%s クラスター最大</string>
+    <string name="sysmon_cpu_governor">ガバナー</string>
+    <string name="sysmon_eff_min_freq">高効率 最小周波数</string>
+    <string name="sysmon_eff_max_freq">高効率 最大周波数</string>
+    <string name="sysmon_perf_min_freq">高性能 最小周波数</string>
+    <string name="sysmon_perf_max_freq">高性能 最大周波数</string>
+    <string name="sysmon_gpu_usage">使用率</string>
+    <string name="sysmon_gpu_cur_freq">現在の周波数</string>
+    <string name="sysmon_gpu_max_freq">最大周波数</string>
+    <string name="sysmon_gpu_vendor">OpenGL ベンダー</string>
+    <string name="sysmon_gpu_renderer">OpenGL レンダラー</string>
+    <string name="sysmon_gpu_version">OpenGL バージョン</string>
+    <string name="sysmon_ram_total">RAM 合計</string>
+    <string name="sysmon_ram_free">RAM 空き</string>
+    <string name="sysmon_ram_used">RAM 使用中</string>
+    <string name="sysmon_zram_total">zRAM 合計</string>
+    <string name="sysmon_zram_used">zRAM 使用中</string>
+    <string name="sysmon_battery_capacity">容量</string>
+    <string name="sysmon_battery_level">充電残量</string>
+    <string name="sysmon_battery_status">ステータス</string>
+    <string name="sysmon_battery_health">状態</string>
+    <string name="sysmon_battery_temp">温度</string>
+    <string name="sysmon_battery_stats_options">統計とオプション</string>
+    <string name="sysmon_battery_usage_title">システムバッテリー使用量</string>
+    <string name="sysmon_battery_usage_summary">アプリのバッテリー消費と履歴を表示</string>
+    <string name="sysmon_battery_charging_charging">充電中</string>
+    <string name="sysmon_battery_charging_discharging">放電中</string>
+    <string name="sysmon_battery_charging_full">満充電</string>
+    <string name="sysmon_battery_charging_not_charging">未充電</string>
+    <string name="sysmon_battery_health_good">良好</string>
+    <string name="sysmon_battery_health_overheat">過熱</string>
+    <string name="sysmon_battery_health_dead">劣化</string>
+    <string name="sysmon_battery_health_over_voltage">過電圧</string>
+    <string name="sysmon_battery_health_cold">低温</string>
+    <string name="sysmon_battery_health_unknown">不明</string>
+    <string name="sysmon_sys_loadavg">ロードアベレージ</string>
+    <string name="sysmon_sys_entropy">エントロピー</string>
+    <string name="sysmon_sys_uptime">稼働時間</string>
+    <string name="sysmon_sys_deep_sleep">ディープスリープ</string>
+    <string name="sysmon_sys_wireguard">WireGuard</string>
+    <string name="sysmon_sys_kernel">カーネルバージョン</string>
+    <string name="sysmon_section_gpu_settings">GPU設定</string>
+    <string name="sysmon_gpu_governor">GPU ガバナー</string>
+    <string name="sysmon_gpu_min_freq">最小周波数</string>
+    <string name="sysmon_gpu_max_freq_setting">最大周波数</string>
+    <string name="sysmon_section_memory_settings">メモリ設定</string>
+    <string name="sysmon_tab_io">I/O</string>
+    <string name="sysmon_tab_vm">VM</string>
+    <string name="sysmon_tab_misc">その他</string>
+    <string name="sysmon_io_scheduler">I/O スケジューラ</string>
+    <string name="sysmon_io_read_ahead">先読み</string>
+    <string name="sysmon_zram_section">zRAM</string>
+    <string name="sysmon_zram_state">zRAM 状態</string>
+    <string name="sysmon_zram_enabled">有効</string>
+    <string name="sysmon_zram_disabled">無効</string>
+    <string name="sysmon_zram_size">zRAM サイズ</string>
+    <string name="sysmon_zram_comp_algo">圧縮アルゴリズム</string>
+    <string name="sysmon_vm_tunables_section">仮想メモリ</string>
+    <string name="sysmon_tcp_congestion">TCP 輻輳制御</string>
+    <string name="sysmon_tcp_congestion_summary">ネットワークパケットフロー管理アルゴリズム</string>
+    <string name="sysmon_apply_on_boot">起動時に適用</string>
+    <string name="sysmon_cpu_apply_on_boot_summary">再起動後にCPU設定を復元</string>
+    <string name="sysmon_gpu_apply_on_boot_summary">再起動後にGPU設定を復元</string>
+    <string name="sysmon_io_apply_on_boot_summary">再起動後にI/O設定を復元</string>
+    <string name="sysmon_vm_apply_on_boot_summary">再起動後に仮想メモリ設定を復元</string>
+    <string name="sysmon_tcp_apply_on_boot_summary">再起動後にTCPアルゴリズムを復元</string>
 
-    <string name="set_on_boot">Set On Boot</string>
-    <string name="color_red">Red</string>
-    <string name="color_green">Green</string>
-    <string name="color_blue">Blue</string>
-    <string name="saturation">Saturation</string>
-    <string name="value">Value</string>
-    <string name="contrast">Contrast</string>
-    <string name="hue">Hue</string>
-    <string name="grayscale">Grayscale Display</string>
-
-    <string name="presets_dialog_title">Select Preset</string>
-
-    
-    <string name="preset_default">Default</string>
-    <string name="preset_version_1">Version 1</string>
-    <string name="preset_version_2">Version 2</string>
-    <string name="preset_version_3">Version 3</string>
-    <string name="preset_triluminous">Triluminous</string>
-    <string name="preset_deep_black_white">Deep Black and White</string>
-    <string name="preset_deep_natural">Deep Natural</string>
-    <string name="preset_cool_amoled">Cool Amoled</string>
-    <string name="preset_extreme_amoled">Extreme Amoled</string>
-    <string name="preset_warm_amoled">Warm Amoled</string>
-    <string name="preset_hybrid_mamba">Hybrid Mamba</string>
-    <string name="preset_burn_in">Burn in Shit</string>
-    <string name="preset_retention">Retention Fix</string>
-    <string name="preset_gerard_extrem_cool">Gerard Extreme Cool</string>
-    <string name="preset_yoyoz808">Yoyoz808</string>
-    <string name="preset_purian">Purian</string>
-    <string name="preset_deep_black_colorful">Deep Black Colorful</string>
-    <string name="preset_vomer_deep_rich">Vomer Deep Rich</string>
-    <string name="preset_franco">Franco</string>
-    <string name="preset_wrinklefree_cool">WrinkleFree Cool</string>
-    <string name="preset_harley_tech">Harley-Tech</string>
-    <string name="preset_perfection">Perfection</string>
-    <string name="preset_banged_up">Banged up</string>
-    <string name="preset_sim_cooler">SimCooler</string>
-    <string name="preset_obsanity">Obsanity</string>
-    <string name="preset_obsanity_ips">Obsanity IPS</string>
-    <string name="preset_sir_banger">Sir Banger</string>
-
-    
-    <string name="kcal_presets">@string/presets_dialog_title</string>
-    <string name="kcal_reset">Reset</string>
-
-    
-    <string name="sysfs_node_unavailable">Not supported on this device</string>
-
+    <!-- About Device Specs -->
+    <string name="about_spec_device">デバイス</string>
+    <string name="about_spec_battery">バッテリー</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">解像度</string>
+    <string name="about_spec_screen">画面</string>
+    <string name="about_spec_camera">カメラ</string>
+    <string name="about_spec_camera_front">前面 %s</string>
+    <string name="about_spec_camera_rear">背面 %s</string>
+    <string name="about_spec_cpu_sm6375">Snapdragon 695</string>
+    <string name="about_spec_cpu_sm4375">Snapdragon 4 Gen 1</string>
+    <!-- App Language -->
+    <string name="app_language_title">アプリの言語</string>
+    <string name="app_language_system_default">システムのデフォルト</string>
+    <string name="app_language_partial_note">貢献者が限られているため、すべての文字列が翻訳されているわけではありません。</string>
+    <string name="search_settings_hint">設定を検索</string>
+    <string name="search_cancel">キャンセル</string>
+    <string name="search_no_results">結果が見つかりません</string>
 </resources>

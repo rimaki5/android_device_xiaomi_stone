@@ -32,6 +32,10 @@ import android.provider.Settings;
 import org.lineageos.settings.R;
 import org.lineageos.settings.utils.FileUtils;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class KcalService extends Service implements KcalController {
 
     private static final String TAG = "KcalService";
@@ -39,18 +43,22 @@ public class KcalService extends Service implements KcalController {
 
     private IActivityTaskManager mActivityTaskManager;
     private Handler mHandler;
+    private ExecutorService mExecutor;
     private PowerManager mPowerManager;
-    private boolean mRestoreScheduled;
+    private final AtomicBoolean mRestoreScheduled = new AtomicBoolean(false);
 
     @Override
     public void onCreate() {
+        super.onCreate();
         mHandler = new Handler(Looper.getMainLooper());
+        mExecutor = Executors.newSingleThreadExecutor();
         mPowerManager = getSystemService(PowerManager.class);
         try {
             mActivityTaskManager = ActivityTaskManager.getService();
-            mActivityTaskManager.registerTaskStackListener(mTaskListener);
-        } catch (RemoteException e) {
-            // Do nothing
+            if (mActivityTaskManager != null) {
+                mActivityTaskManager.registerTaskStackListener(mTaskListener);
+            }
+        } catch (RemoteException ignored) {
         }
     }
 
@@ -70,11 +78,16 @@ public class KcalService extends Service implements KcalController {
             if (mActivityTaskManager != null) {
                 mActivityTaskManager.unregisterTaskStackListener(mTaskListener);
             }
-        } catch (RemoteException e) {
-            // Do nothing
+        } catch (RemoteException ignored) {
         }
-        mHandler.removeCallbacksAndMessages(null);
-        mRestoreScheduled = false;
+        if (mHandler != null) {
+            mHandler.removeCallbacksAndMessages(null);
+        }
+        if (mExecutor != null) {
+            mExecutor.shutdown();
+        }
+        mRestoreScheduled.set(false);
+        super.onDestroy();
     }
 
     public static void startService(Context context) {
@@ -82,18 +95,31 @@ public class KcalService extends Service implements KcalController {
     }
 
     private void scheduleRestore() {
-        if (mRestoreScheduled) {
+        if (!mRestoreScheduled.compareAndSet(false, true)) {
             return;
         }
-        mRestoreScheduled = true;
         mHandler.postDelayed(() -> {
-            mRestoreScheduled = false;
-            restoreKcal();
+            mRestoreScheduled.set(false);
+            if (mExecutor != null && !mExecutor.isShutdown()) {
+                mExecutor.execute(this::restoreKcal);
+            }
         }, RESTORE_DELAY_MS);
     }
 
+    private static void setIfDifferent(String path, int value) {
+        String target = Integer.toString(value);
+        String current = FileUtils.readOneLine(path);
+        if (current != null && target.equals(current.trim())) {
+            return;
+        }
+        FileUtils.setValue(path, target);
+    }
+
     private void restoreKcal() {
-        if (!mPowerManager.isScreenOn()) {
+        if (mPowerManager == null || !mPowerManager.isInteractive()) {
+            return;
+        }
+        if (Settings.Secure.getInt(getContentResolver(), PREF_SETONBOOT, 0) != 1) {
             return;
         }
 
@@ -105,21 +131,21 @@ public class KcalService extends Service implements KcalController {
         String kcalCont = getString(R.string.config_kcalContSysNode);
         String kcalHue = getString(R.string.config_kcalHueSysNode);
 
-        FileUtils.setValue(kcalRed, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalRed, Settings.Secure.getInt(getContentResolver(),
                 PREF_RED, RED_DEFAULT));
-        FileUtils.setValue(kcalGreen, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalGreen, Settings.Secure.getInt(getContentResolver(),
                 PREF_GREEN, GREEN_DEFAULT));
-        FileUtils.setValue(kcalBlue, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalBlue, Settings.Secure.getInt(getContentResolver(),
                 PREF_BLUE, BLUE_DEFAULT));
-        FileUtils.setValue(kcalSat, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalSat, Settings.Secure.getInt(getContentResolver(),
                 PREF_GRAYSCALE, 0) == 1 ? 0 :
                         Settings.Secure.getInt(getContentResolver(),
                                 PREF_SATURATION, SATURATION_DEFAULT));
-        FileUtils.setValue(kcalVal, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalVal, Settings.Secure.getInt(getContentResolver(),
                 PREF_VALUE, VALUE_DEFAULT));
-        FileUtils.setValue(kcalCont, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalCont, Settings.Secure.getInt(getContentResolver(),
                 PREF_CONTRAST, CONTRAST_DEFAULT));
-        FileUtils.setValue(kcalHue, Settings.Secure.getInt(getContentResolver(),
+        setIfDifferent(kcalHue, Settings.Secure.getInt(getContentResolver(),
                 PREF_HUE, HUE_DEFAULT));
     }
 

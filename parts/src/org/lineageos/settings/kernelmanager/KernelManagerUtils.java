@@ -28,10 +28,17 @@ public class KernelManagerUtils {
     private static final String SCALING_AVAILABLE_FREQUENCIES = "/scaling_available_frequencies";
 
     public String[] getAvailableGovernors() {
+        return getAvailableGovernors(EFFICIENCY_CLUSTER);
+    }
+
+    public String[] getAvailableGovernors(int cluster) {
         String governors = FileUtils.readOneLine(
-                CPU_BASE_PATH + EFFICIENCY_CLUSTER + SCALING_AVAILABLE_GOVERNORS);
+                CPU_BASE_PATH + cluster + SCALING_AVAILABLE_GOVERNORS);
         if (governors != null) {
-            return governors.trim().split("\\s+");
+            String trimmed = governors.trim();
+            if (!trimmed.isEmpty()) {
+                return trimmed.split("\\s+");
+            }
         }
         return new String[]{"schedutil", "performance", "powersave", "ondemand", "conservative"};
     }
@@ -40,7 +47,10 @@ public class KernelManagerUtils {
         String frequencies = FileUtils.readOneLine(
                 CPU_BASE_PATH + cluster + SCALING_AVAILABLE_FREQUENCIES);
         if (frequencies != null) {
-            return frequencies.trim().split("\\s+");
+            String trimmed = frequencies.trim();
+            if (!trimmed.isEmpty()) {
+                return trimmed.split("\\s+");
+            }
         }
         return null;
     }
@@ -74,15 +84,27 @@ public class KernelManagerUtils {
         return "0";
     }
 
+    public void setGovernor(int cluster, String governor) {
+        if (governor == null || governor.isEmpty()) return;
+        FileUtils.writeLine(CPU_BASE_PATH + cluster + SCALING_GOVERNOR, governor);
+    }
+
     public void setGovernor(String governor) {
         for (int cluster : POLICIES) {
-            FileUtils.writeLine(CPU_BASE_PATH + cluster + SCALING_GOVERNOR, governor);
+            setGovernor(cluster, governor);
         }
     }
 
     public void setFrequencyRange(int cluster, String minFreq, String maxFreq) {
-        FileUtils.writeLine(CPU_BASE_PATH + cluster + SCALING_MIN_FREQ, minFreq);
-        FileUtils.writeLine(CPU_BASE_PATH + cluster + SCALING_MAX_FREQ, maxFreq);
+        String maxPath = CPU_BASE_PATH + cluster + SCALING_MAX_FREQ;
+        String minPath = CPU_BASE_PATH + cluster + SCALING_MIN_FREQ;
+        // Write max first so raising min above previous max succeeds;
+        // re-write max after min so lowering max below previous min also succeeds.
+        boolean maxWritten = FileUtils.writeLine(maxPath, maxFreq);
+        FileUtils.writeLine(minPath, minFreq);
+        if (!maxWritten) {
+            FileUtils.writeLine(maxPath, maxFreq);
+        }
     }
 
     public void setEfficiencyClusterFrequency(String minFreq, String maxFreq) {

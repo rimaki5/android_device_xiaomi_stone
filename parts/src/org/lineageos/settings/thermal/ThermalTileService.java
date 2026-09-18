@@ -28,14 +28,34 @@ import org.lineageos.settings.R;
 
 public class ThermalTileService extends TileService {
 
+    private static final int[] PROFILE_LABEL_RES = {
+        R.string.thermal_default,
+        R.string.thermal_benchmark,
+        R.string.thermal_browser,
+        R.string.thermal_camera,
+        R.string.thermal_dialer,
+        R.string.thermal_gaming,
+        R.string.thermal_navigation,
+        R.string.thermal_streaming,
+        R.string.thermal_video,
+    };
+
     @Override
     public void onStartListening() {
         super.onStartListening();
         Tile tile = getQsTile();
         if (tile != null) {
+            ThermalUtils utils = new ThermalUtils(this);
+            int globalState = utils.getGlobalState();
             tile.setIcon(Icon.createWithResource(this, R.drawable.ic_thermal));
             tile.setLabel(getString(R.string.thermal_title));
-            tile.setState(Tile.STATE_INACTIVE);
+            if (globalState >= 0 && globalState < PROFILE_LABEL_RES.length) {
+                tile.setSubtitle(getString(PROFILE_LABEL_RES[globalState]));
+                tile.setState(Tile.STATE_ACTIVE);
+            } else {
+                tile.setSubtitle(getString(R.string.thermal_global_per_app));
+                tile.setState(Tile.STATE_INACTIVE);
+            }
             tile.updateTile();
         }
     }

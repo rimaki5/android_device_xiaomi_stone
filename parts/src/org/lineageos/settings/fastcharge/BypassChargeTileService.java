@@ -26,16 +26,23 @@ public class BypassChargeTileService extends TileService {
 
     private FastChargeUtils mFastChargeUtils;
 
+    private FastChargeUtils getFastChargeUtils() {
+        if (mFastChargeUtils == null) {
+            mFastChargeUtils = new FastChargeUtils(getApplicationContext());
+        }
+        return mFastChargeUtils;
+    }
+
     @Override
     public void onStartListening() {
-        mFastChargeUtils = new FastChargeUtils(getApplicationContext());
+        FastChargeUtils utils = getFastChargeUtils();
 
         Tile tile = getQsTile();
         if (tile != null) {
             tile.setIcon(Icon.createWithResource(this, R.drawable.ic_qs_bypass_charge));
             tile.setLabel(getString(R.string.fastcharge_bypass_title));
-            if (mFastChargeUtils.isBypassChargeSupported()) {
-                tile.setState(mFastChargeUtils.isBypassChargeEnabled()
+            if (utils.isBypassChargeSupported()) {
+                tile.setState(utils.isBypassChargeEnabled()
                         ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             } else {
                 tile.setState(Tile.STATE_UNAVAILABLE);
@@ -47,13 +54,14 @@ public class BypassChargeTileService extends TileService {
 
     @Override
     public void onClick() {
-        if (mFastChargeUtils == null || !mFastChargeUtils.isBypassChargeSupported()) {
+        FastChargeUtils utils = getFastChargeUtils();
+        if (!utils.isBypassChargeSupported()) {
             return;
         }
         Tile tile = getQsTile();
         if (tile != null) {
-            boolean enabled = mFastChargeUtils.isBypassChargeEnabled();
-            mFastChargeUtils.enableBypassCharge(!enabled);
+            boolean enabled = utils.isBypassChargeEnabled();
+            utils.enableBypassCharge(!enabled);
             tile.setState(!enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
             tile.updateTile();
         }

@@ -51,6 +51,13 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
+    name: "init.xiaomiparts.rc",
+    src: "etc/init.xiaomiparts.rc",
+    sub_dir: "init/hw",
+    vendor: true,
+}
+
+prebuilt_etc {
     name: "ueventd.qcom.rc",
     filename: "ueventd.rc",
     src: "etc/ueventd.qcom.rc",
@@ -79,6 +86,12 @@ sh_binary {
 sh_binary {
     name: "init.qcom.sh",
     src: "bin/init.qcom.sh",
+    vendor: true,
+}
+
+sh_binary {
+    name: "init.xiaomiparts.sh",
+    src: "bin/init.xiaomiparts.sh",
     vendor: true,
 }
 
