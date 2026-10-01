@@ -986,7 +986,6 @@ vendor/lib64/libmulawdec.so
 
 # Media
 vendor/etc/init/vendor.qti.media.c2@1.0-service.rc
-vendor/etc/vintf/manifest/c2_manifest_vendor.xml
 vendor/etc/seccomp_policy/codec2.vendor.base-arm64.policy|a25fe3fa747729c8f550f1cc711a2135f36cb0a9
 vendor/etc/seccomp_policy/codec2.vendor.ext-arm64.policy|a134d3d5d74294ca8164056b42389b1c7dbb2b65
 vendor/lib64/libmmosal.so;MODULE_SUFFIX=_vendor
