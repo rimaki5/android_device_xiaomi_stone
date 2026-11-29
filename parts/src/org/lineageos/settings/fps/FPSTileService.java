@@ -23,25 +23,45 @@ import android.graphics.drawable.Icon;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
+import androidx.preference.PreferenceManager;
+
 import org.lineageos.settings.R;
+import org.lineageos.settings.utils.FileUtils;
 
 public class FPSTileService extends TileService {
 
+    private static final String PREF_FPS_INFO = "fps_info";
     private boolean isShowing = false;
+
+    private boolean isFpsSupported() {
+        return FileUtils.isFileReadable(getString(R.string.config_fpsInfoSysNode));
+    }
 
     @Override
     public void onStartListening() {
         super.onStartListening();
+        Tile tile = getQsTile();
+        if (!isFpsSupported()) {
+            isShowing = false;
+            if (tile != null) {
+                tile.setIcon(Icon.createWithResource(this, R.drawable.ic_fps_tile));
+                tile.setLabel(getString(R.string.fps_info_title));
+                tile.setState(Tile.STATE_UNAVAILABLE);
+                tile.updateTile();
+            }
+            return;
+        }
         ActivityManager manager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
         isShowing = false;
-        for (ActivityManager.RunningServiceInfo service :
-                manager.getRunningServices(Integer.MAX_VALUE)) {
-            if (FPSInfoService.class.getName().equals(service.service.getClassName())) {
-                isShowing = true;
-                break;
+        if (manager != null) {
+            for (ActivityManager.RunningServiceInfo service :
+                    manager.getRunningServices(Integer.MAX_VALUE)) {
+                if (FPSInfoService.class.getName().equals(service.service.getClassName())) {
+                    isShowing = true;
+                    break;
+                }
             }
         }
-        Tile tile = getQsTile();
         if (tile != null) {
             tile.setIcon(Icon.createWithResource(this, R.drawable.ic_fps_tile));
             tile.setLabel(getString(R.string.fps_info_title));
@@ -52,6 +72,9 @@ public class FPSTileService extends TileService {
 
     @Override
     public void onClick() {
+        if (!isFpsSupported()) {
+            return;
+        }
         Intent fpsinfo = new Intent(this, FPSInfoService.class);
         if (!isShowing) {
             startService(fpsinfo);
@@ -59,6 +82,10 @@ public class FPSTileService extends TileService {
             stopService(fpsinfo);
         }
         isShowing = !isShowing;
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .edit()
+                .putBoolean(PREF_FPS_INFO, isShowing)
+                .apply();
         Tile tile = getQsTile();
         if (tile != null) {
             tile.setState(isShowing ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);

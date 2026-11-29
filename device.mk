@@ -470,6 +470,8 @@ PRODUCT_PACKAGES += \
     init.qti.kernel.rc \
     init.recovery.qcom.rc \
     init.target.rc \
+    init.xiaomiparts.rc \
+    init.xiaomiparts.sh \
     ueventd.qcom.rc
 
 PRODUCT_COPY_FILES += \

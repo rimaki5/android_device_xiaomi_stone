@@ -19,7 +19,10 @@ package org.lineageos.settings.hbm;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.PowerManager;
 import android.os.UserHandle;
+
+import androidx.preference.PreferenceManager;
 
 import org.lineageos.settings.utils.FileUtils;
 
@@ -40,10 +43,19 @@ public final class HBMUtils {
         return HBM_NODE;
     }
 
-    private static boolean sServiceEnabled = false;
+    private static volatile boolean sServiceEnabled = false;
 
     private HBMUtils() {
-        // Utility class
+    }
+
+    public static boolean isInteractive(Context context) {
+        if (context == null) return false;
+        PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        return pm != null && pm.isInteractive();
+    }
+
+    static void onServiceDestroyed() {
+        sServiceEnabled = false;
     }
 
     public static void startService(Context context) {
@@ -58,11 +70,18 @@ public final class HBMUtils {
         context.stopServiceAsUser(new Intent(context, AutoHBMService.class), UserHandle.CURRENT);
     }
 
+    public static boolean isAutoHBMEnabled(Context context) {
+        if (context == null) return false;
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(KEY_AUTO_HBM, false);
+    }
+
     public static void enableService(Context context) {
         if (context == null) return;
-        if (HBMFragment.isAUTOHBMEnabled(context) && !sServiceEnabled) {
+        boolean enabled = isAutoHBMEnabled(context);
+        if (enabled && !sServiceEnabled) {
             startService(context);
-        } else if (!HBMFragment.isAUTOHBMEnabled(context) && sServiceEnabled) {
+        } else if (!enabled && sServiceEnabled) {
             stopService(context);
         }
     }

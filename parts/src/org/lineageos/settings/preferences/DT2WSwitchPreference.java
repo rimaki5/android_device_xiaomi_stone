@@ -16,8 +16,14 @@
 
 package org.lineageos.settings.preferences;
 
+import android.content.ComponentName;
 import android.content.Context;
+import android.database.ContentObserver;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
+import android.service.quicksettings.TileService;
 import android.util.AttributeSet;
 import android.util.Log;
 
@@ -25,6 +31,7 @@ import androidx.preference.SwitchPreference;
 
 import org.lineageos.settings.R;
 import org.lineageos.settings.utils.FileUtils;
+import org.lineageos.settings.utils.RomUtils;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -38,6 +45,7 @@ public class DT2WSwitchPreference extends SwitchPreference {
             "/sys/devices/platform/soc/4c88000.i2c/i2c-2/2-0038/fts_gesture_mode";
     public static final String SETTING_OPLUS_GESTURE =
             "oplus_customize_gesture_double_touch";
+    private static volatile boolean sObserverRegistered = false;
 
     public DT2WSwitchPreference(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
@@ -56,18 +64,41 @@ public class DT2WSwitchPreference extends SwitchPreference {
 
     private void init() {
         setPersistent(false);
-        if (!isSupported()) {
+        if (!isSupported(getContext())) {
             setEnabled(false);
             setSummary(R.string.sysfs_node_unavailable);
         }
+    }
+
+    public static String getGestureNode(Context context) {
+        if (context != null) {
+            String node = context.getString(R.string.config_dt2wSysNode);
+            if (node != null && !node.isEmpty()) {
+                return node;
+            }
+        }
+        return FTS_GESTURE_NODE;
     }
 
     public static boolean isSupported() {
         return FileUtils.fileExists(FTS_GESTURE_NODE);
     }
 
+    public static boolean isSupported(Context context) {
+        String node = getGestureNode(context);
+        return FileUtils.fileExists(node) && FileUtils.isFileWritable(node);
+    }
+
     public static boolean readFromSysfs() {
-        File file = new File(FTS_GESTURE_NODE);
+        return readFromSysfsNode(FTS_GESTURE_NODE);
+    }
+
+    public static boolean readFromSysfs(Context context) {
+        return readFromSysfsNode(getGestureNode(context));
+    }
+
+    private static boolean readFromSysfsNode(String node) {
+        File file = new File(node);
         if (file.exists()) {
             try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
                 String line;
@@ -80,45 +111,85 @@ public class DT2WSwitchPreference extends SwitchPreference {
                     }
                 }
             } catch (IOException e) {
-                Log.e(TAG, "Failed to read from " + FTS_GESTURE_NODE, e);
+                Log.e(TAG, "Failed to read from " + node, e);
             }
         }
         return false;
     }
 
     public static void writeToSysfs(boolean enabled) {
+        writeToSysfsNode(FTS_GESTURE_NODE, enabled);
+    }
+
+    public static void writeToSysfs(Context context, boolean enabled) {
+        writeToSysfsNode(getGestureNode(context), enabled);
+    }
+
+    private static void writeToSysfsNode(String node, boolean enabled) {
         String value = enabled ? "1" : "0";
-        if (FileUtils.fileExists(FTS_GESTURE_NODE)) {
-            FileUtils.setValue(FTS_GESTURE_NODE, value);
+        if (FileUtils.fileExists(node)) {
+            FileUtils.setValue(node, value);
         }
+    }
+
+    public static String getSettingKey() {
+        return RomUtils.isOplusRom() ? SETTING_OPLUS_GESTURE : Settings.Secure.DOUBLE_TAP_TO_WAKE;
     }
 
     public static void syncSettings(Context context, boolean enabled) {
         int intValue = enabled ? 1 : 0;
-        Settings.Secure.putInt(context.getContentResolver(),
-                Settings.Secure.DOUBLE_TAP_TO_WAKE, intValue);
-        Settings.Secure.putInt(context.getContentResolver(),
-                SETTING_OPLUS_GESTURE, intValue);
+        Settings.Secure.putInt(context.getContentResolver(), getSettingKey(), intValue);
+    }
+
+    public static synchronized void registerObserver(Context context) {
+        if (sObserverRegistered || context == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        if (!isSupported(appContext)) {
+            return;
+        }
+        final String key = getSettingKey();
+        final Uri uri = Settings.Secure.getUriFor(key);
+        if (uri == null) {
+            return;
+        }
+        ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
+            @Override
+            public void onChange(boolean selfChange) {
+                int val = Settings.Secure.getInt(appContext.getContentResolver(), key, -1);
+                if (val == -1) {
+                    return;
+                }
+                boolean enabled = (val == 1);
+                if (readFromSysfs(appContext) != enabled) {
+                    writeToSysfs(appContext, enabled);
+                }
+                try {
+                    TileService.requestListeningState(appContext,
+                            new ComponentName(appContext, DT2WTileService.class));
+                } catch (Exception ignored) {
+                }
+            }
+        };
+        appContext.getContentResolver().registerContentObserver(uri, false, observer);
+        sObserverRegistered = true;
     }
 
     public void updateState() {
         int value = Settings.Secure.getInt(getContext().getContentResolver(),
-                Settings.Secure.DOUBLE_TAP_TO_WAKE, -1);
-        if (value == -1) {
-            value = Settings.Secure.getInt(getContext().getContentResolver(),
-                    SETTING_OPLUS_GESTURE, -1);
-        }
+                getSettingKey(), -1);
 
         boolean enabled;
         if (value != -1) {
             enabled = (value == 1);
             // Ensure sysfs matches secure setting
-            if (readFromSysfs() != enabled) {
-                writeToSysfs(enabled);
+            if (readFromSysfs(getContext()) != enabled) {
+                writeToSysfs(getContext(), enabled);
             }
         } else {
             // Read from sysfs node ("Gesture Mode:On" / "Gesture Mode:Off")
-            enabled = readFromSysfs();
+            enabled = readFromSysfs(getContext());
             syncSettings(getContext(), enabled);
         }
 
@@ -135,7 +206,7 @@ public class DT2WSwitchPreference extends SwitchPreference {
         boolean newValue = !isChecked();
         if (callChangeListener(newValue)) {
             setChecked(newValue);
-            writeToSysfs(newValue);
+            writeToSysfs(getContext(), newValue);
             syncSettings(getContext(), newValue);
         }
     }

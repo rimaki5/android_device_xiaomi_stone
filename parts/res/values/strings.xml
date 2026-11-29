@@ -19,6 +19,9 @@
     <!-- Thermal profiles -->
     <string name="thermal_title">Thermal profiles</string>
     <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
+    <string name="thermal_global_title">Global thermal profile</string>
+    <string name="thermal_global_summary">Baseline profile for apps without a custom per-app setting</string>
+    <string name="thermal_global_per_app">Per-app</string>
     <string name="thermal_default">No optimization</string>
     <string name="thermal_benchmark">Performance</string>
     <string name="thermal_browser">Browser</string>
@@ -31,6 +34,7 @@
 
     <!-- Per-app refresh rate -->
     <string name="refresh_title">Per-app refresh rate</string>
+    <string name="refresh_tile_title">Refresh Rate</string>
     <string name="refresh_summary">Set the maximum refresh rate for a specific application</string>
     <string name="refresh_default">Default</string>
     <string name="refresh_standard">60Hz</string>
@@ -63,7 +67,6 @@
     <!-- Fastcharge settings -->
     <string name="fastcharge_bypass_title">Bypass charging</string>
     <string name="fastcharge_bypass_summary">Directly power device from charger (may reduce battery wear)</string>
-    <string name="fastcharge_bypass_warning">Warning: Bypass charging may cause unstable power delivery in some cases. Use at your own risk!</string>
     <string name="fastcharge_bypass_unavailable">Bypass charging not supported on this device</string>
 
     <!-- Charging control -->
@@ -73,13 +76,9 @@
     <string name="charging_control_mode_limit_summary">Limit charging to a specified percentage</string>
     <string name="charging_control_limit_title">Charging limit</string>
     <string name="charging_control_limit_summary">Stop charging when battery reaches target</string>
-    <string name="charging_control_advanced_title">Advanced options</string>
-    <string name="charging_control_reset_limit_title">Resume threshold</string>
-    <string name="charging_control_reset_time_title">Maximum pause time</string>
 
     <!-- Kamis Stuff -->
     <string name="kamis_stuff_title">Kamis Stuff</string>
-    <string name="kamis_stuff_summary">Bricking Time!</string>
 
     <!-- Useless Mode -->
     <string name="useless_mode_title">Useless Mode</string>
@@ -97,20 +96,93 @@
 
     <!-- Kernel Manager -->
     <string name="kernel_manager_title">Kernel Manager</string>
-    <string name="kernel_manager_summary">Manage CPU frequencies and governor</string>
+    <string name="kernel_manager_summary">Monitor &amp; tune CPU, GPU, and memory</string>
     <string name="cpu_governor_title">CPU Governor</string>
-    <string name="cpu_governor_summary">Current: %s</string>
     <string name="cpu_min_freq_title">Minimum Frequency</string>
     <string name="cpu_max_freq_title">Maximum Frequency</string>
     <string name="efficiency_cluster_title">Efficiency Cluster</string>
     <string name="performance_cluster_title">Performance Cluster</string>
-    <string name="kernel_info_category">Information</string>
-    <string name="kernel_info_title">About Kernel Manager</string>
-    <string name="kernel_info_summary">Manage CPU governor and frequency scaling for all CPU clusters. Changes may affect performance and battery life.</string>
-    <string name="apply_settings">Apply Settings</string>
-    <string name="reset_settings">Reset to Default</string>
+    <string name="action_reset">Reset</string>
     <string name="settings_applied">Settings applied successfully</string>
     <string name="settings_reset">Settings reset to default</string>
+
+    <!-- System Monitor (Kernel Manager) -->
+    <string name="sysmon_section_cpu">CPU</string>
+    <string name="sysmon_section_cpu_settings">CPU Settings</string>
+    <string name="sysmon_section_gpu">GPU</string>
+    <string name="sysmon_section_memory">Memory</string>
+    <string name="sysmon_section_battery">Battery</string>
+    <string name="sysmon_section_system">System</string>
+    <string name="sysmon_na">N/A</string>
+    <string name="sysmon_offline">Offline</string>
+    <string name="sysmon_cpu_core_label">CPU %d</string>
+    <string name="sysmon_cpu_load">System Load</string>
+    <string name="sysmon_cpu_cluster_max">%s Cluster Max</string>
+    <string name="sysmon_cpu_governor">Governor</string>
+    <string name="sysmon_eff_min_freq">Efficiency Min Frequency</string>
+    <string name="sysmon_eff_max_freq">Efficiency Max Frequency</string>
+    <string name="sysmon_perf_min_freq">Performance Min Frequency</string>
+    <string name="sysmon_perf_max_freq">Performance Max Frequency</string>
+    <string name="sysmon_gpu_usage">Usage</string>
+    <string name="sysmon_gpu_cur_freq">Current Frequency</string>
+    <string name="sysmon_gpu_max_freq">Max Frequency</string>
+    <string name="sysmon_gpu_vendor">OpenGL Vendor</string>
+    <string name="sysmon_gpu_renderer">OpenGL Renderer</string>
+    <string name="sysmon_gpu_version">OpenGL Version</string>
+    <string name="sysmon_ram_total">RAM Total</string>
+    <string name="sysmon_ram_free">RAM Free</string>
+    <string name="sysmon_ram_used">RAM Used</string>
+    <string name="sysmon_zram_total">zRAM Total</string>
+    <string name="sysmon_zram_used">zRAM Used</string>
+    <string name="sysmon_battery_capacity">Capacity</string>
+    <string name="sysmon_battery_level">Charge Level</string>
+    <string name="sysmon_battery_status">Status</string>
+    <string name="sysmon_battery_health">Health</string>
+    <string name="sysmon_battery_temp">Temperature</string>
+    <string name="sysmon_battery_stats_options">Stats &amp; Options</string>
+    <string name="sysmon_battery_usage_title">System Battery Usage</string>
+    <string name="sysmon_battery_usage_summary">View app battery consumption and history</string>
+    <string name="sysmon_battery_charging_charging">Charging</string>
+    <string name="sysmon_battery_charging_discharging">Discharging</string>
+    <string name="sysmon_battery_charging_full">Full</string>
+    <string name="sysmon_battery_charging_not_charging">Not charging</string>
+    <string name="sysmon_battery_health_good">Good</string>
+    <string name="sysmon_battery_health_overheat">Overheat</string>
+    <string name="sysmon_battery_health_dead">Dead</string>
+    <string name="sysmon_battery_health_over_voltage">Over voltage</string>
+    <string name="sysmon_battery_health_cold">Cold</string>
+    <string name="sysmon_battery_health_unknown">Unknown</string>
+    <string name="sysmon_sys_loadavg">Load Average</string>
+    <string name="sysmon_sys_entropy">Entropy</string>
+    <string name="sysmon_sys_uptime">Uptime</string>
+    <string name="sysmon_sys_deep_sleep">Deep Sleep</string>
+    <string name="sysmon_sys_wireguard">WireGuard</string>
+    <string name="sysmon_sys_kernel">Kernel Version</string>
+    <string name="sysmon_section_gpu_settings">GPU Settings</string>
+    <string name="sysmon_gpu_governor">GPU Governor</string>
+    <string name="sysmon_gpu_min_freq">Minimum Frequency</string>
+    <string name="sysmon_gpu_max_freq_setting">Maximum Frequency</string>
+    <string name="sysmon_section_memory_settings">Memory Settings</string>
+    <string name="sysmon_tab_io">I/O</string>
+    <string name="sysmon_tab_vm">VM</string>
+    <string name="sysmon_tab_misc">Misc</string>
+    <string name="sysmon_io_scheduler">I/O Scheduler</string>
+    <string name="sysmon_io_read_ahead">Read-Ahead</string>
+    <string name="sysmon_zram_section">zRAM</string>
+    <string name="sysmon_zram_state">zRAM State</string>
+    <string name="sysmon_zram_enabled">Enabled</string>
+    <string name="sysmon_zram_disabled">Disabled</string>
+    <string name="sysmon_zram_size">zRAM Size</string>
+    <string name="sysmon_zram_comp_algo">Compression Algorithm</string>
+    <string name="sysmon_vm_tunables_section">Virtual Memory</string>
+    <string name="sysmon_tcp_congestion">TCP Congestion Control</string>
+    <string name="sysmon_tcp_congestion_summary">Algorithm used to manage network packet flow</string>
+    <string name="sysmon_apply_on_boot">Apply on Boot</string>
+    <string name="sysmon_cpu_apply_on_boot_summary">Restore saved CPU governor and frequency settings after reboot</string>
+    <string name="sysmon_gpu_apply_on_boot_summary">Restore saved GPU governor and frequency settings after reboot</string>
+    <string name="sysmon_io_apply_on_boot_summary">Restore saved I/O scheduler and read-ahead settings after reboot</string>
+    <string name="sysmon_vm_apply_on_boot_summary">Restore saved virtual memory settings after reboot</string>
+    <string name="sysmon_tcp_apply_on_boot_summary">Restore saved TCP congestion algorithm after reboot</string>
 
     <!-- Dirac settings -->
     <string name="dirac_enable">Enable dirac</string>
@@ -123,16 +195,13 @@
     <string name="dirac_hifi_summary">Decrease noise and Distortion and increase audio quality</string>
 
     <!-- Dirac settings: Headset types -->
-    <string name="dirac_headset_default">Default</string>
     <string name="dirac_headset_earbuds">Mi Earbuds</string>
     <string name="dirac_headset_in_ear_2013">Mi In-Ear (2013)</string>
     <string name="dirac_headset_piston_1">Mi Piston-1</string>
-    <string name="dirac_headset_general">General</string>
     <string name="dirac_headset_general_inear">General In-Ear</string>
     <string name="dirac_headset_piston_basic">Basic Edition</string>
     <string name="dirac_headset_piston_2">Mi Piston-2</string>
     <string name="dirac_headset_piston_standard">Standard Edition</string>
-    <string name="dirac_headset_headphone">Mi Headphones</string>
     <string name="dirac_headset_piston_youth">Youth Edition</string>
     <string name="dirac_headset_piston_color">Color Edition</string>
     <string name="dirac_headset_in_ear">Mi In-Ear</string>
@@ -210,8 +279,6 @@
     <string name="resolution_1_5k">1.5K</string>
 
     <!-- kcal -->
-    <string name="device_kcal_title">Display Calibration</string>
-    <string name="device_kcal_summary">Display color calibration using KCAL</string>
     <string name="advanced_settings_kcal">Display Color Calibration</string>
     <string name="kcal_summary">Control display color temperature, saturation, contrast and hue</string>
     <string name="cat_colormanagement">Color Settings</string>
@@ -267,6 +334,95 @@
 
     <!-- Double tap to wake -->
     <string name="dt2w_enable_title">Double tap to wake</string>
+    <string name="dt2w_tile_title" translatable="false">DT2W</string>
     <string name="dt2w_enable_summary">Double tap the screen to wake the device</string>
 
+    <!-- Navigation & common UI -->
+    <string name="tab_display">Display</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_system">System</string>
+    <string name="search_apps_hint">Search apps…</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_apply">Apply</string>
+
+    <!-- Xiaomi Touch Feature -->
+    <string name="touch_feature_title">Touch Feature</string>
+    <string name="touch_feature_summary">Tune touch sensitivity, stability, and edge rejection</string>
+    <string name="touch_feature_game_mode_title">Game touch mode</string>
+    <string name="touch_feature_tuning_section">Touch tuning</string>
+    <string name="touch_feature_sensitivity_title">Touch sensitivity</string>
+    <string name="touch_feature_sensitivity_summary">Adjust swipe and tap response threshold</string>
+    <string name="touch_feature_tolerance_title">Touch stability</string>
+    <string name="touch_feature_tolerance_summary">Reduce jitter during rapid or continuous taps</string>
+    <string name="touch_feature_edge_filter_title">Edge mistouch rejection</string>
+    <string name="touch_feature_edge_filter_summary">Ignore accidental touches along the screen edges</string>
+    <string name="touch_feature_edge_off">Off</string>
+    <string name="touch_feature_edge_low">Low</string>
+    <string name="touch_feature_edge_medium">Medium</string>
+    <string name="touch_feature_edge_high">High</string>
+    <string name="touch_feature_level_format">Level %1$d</string>
+    <string name="touch_feature_reset_defaults">Reset to defaults</string>
+    <string name="touch_feature_info_footer">Enable Game touch mode to apply hardware touch sensitivity, stability, and edge rejection tuning.</string>
+    <string name="touch_feature_unavailable">Xiaomi Touch Feature HAL is not available on this device.</string>
+
+    <!-- Display Color Profile (IDisplayFeature) -->
+    <string name="display_color_title">Display color profile</string>
+    <string name="display_color_summary">Hardware color calibration via Xiaomi DisplayFeature</string>
+    <string name="display_color_profile_title">Color profile</string>
+    <string name="display_color_profile_summary">Select panel color gamut and saturation preset</string>
+    <string name="display_color_default">System default</string>
+    <string name="display_color_vivid">Vivid</string>
+    <string name="display_color_saturated">Saturated</string>
+    <string name="display_color_standard">Standard</string>
+    <string name="display_color_original">Original color</string>
+    <string name="display_color_p3">Display P3</string>
+    <string name="display_color_srgb">sRGB</string>
+    <string name="display_color_aod_standard_title">Use Standard on AOD</string>
+    <string name="display_color_aod_standard_summary">Prevent black pixels from glowing during Always-On Display</string>
+    <string name="display_color_disclaimer_title">Compatibility note</string>
+    <string name="display_color_disclaimer_summary">This feature uses Xiaomi\'s hardware DisplayFeature HAL and is primarily intended for AOSP-based ROMs. On ColorOS or HyperOS, the ROM\'s own display engine may override or ignore these profiles. Avoid combining with KCAL presets if colors look unexpected.</string>
+    <string name="display_color_unavailable">Xiaomi DisplayFeature HAL is not available on this device.</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_app_title" translatable="false">XiaomiParts</string>
+    <string name="about_maintainer_title">Maintainer</string>
+    <string name="about_credits_category">Thanks to</string>
+    <string name="about_source_category">Source Code</string>
+    <string name="about_source_device_tree" translatable="false">Device Tree</string>
+    <string name="about_source_vendor_tree" translatable="false">Vendor Tree</string>
+    <string name="about_source_kernel_tree" translatable="false">Kernel Tree</string>
+    <string name="about_license_title">License</string>
+    <string name="about_third_party_licenses">Third-party licenses</string>
+    <string name="about_social_github" translatable="false">GitHub</string>
+    <string name="about_social_telegram" translatable="false">Telegram</string>
+    <string name="about_social_coolapk">CoolApk</string>
+    <string name="about_bg_effect_title">Background Effect</string>
+    <string name="about_bg_effect_variant">Effect Variant</string>
+    <string name="about_bg_effect_dynamic">Dynamic Background</string>
+    <string name="about_bg_effect_fullscreen">Full Screen Background</string>
+
+    <!-- About Device Specs -->
+    <string name="about_spec_device">Device</string>
+    <string name="about_spec_battery">Battery</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">Resolution</string>
+    <string name="about_spec_screen">Screen</string>
+    <string name="about_spec_camera">Camera</string>
+    <string name="about_spec_camera_front">Front %s</string>
+    <string name="about_spec_camera_rear">Rear %s</string>
+    <string name="about_spec_cpu_sm6375">Snapdragon 695</string>
+    <string name="about_spec_cpu_sm4375">Snapdragon 4 Gen 1</string>
+    <string name="brand_prefix_redmi">Redmi</string>
+    <string name="config_spec_battery" translatable="false">5000mAh</string>
+    <string name="config_spec_screen" translatable="false">6.67″AMOLED</string>
+    <string name="config_spec_camera_front_13mp">13MP</string>
+    <string name="config_spec_camera_front_8mp">8MP</string>
+    <string name="config_spec_camera_rear_triple">48MP+8MP+2MP</string>
+    <string name="config_spec_camera_rear_dual">48MP+2MP</string>
+    <!-- App Language -->
+    <string name="app_language_title">App language</string>
+    <string name="app_language_system_default">System default</string>
+    <string name="app_language_partial_note">Not all strings are translated due to limited contributors.</string>
 </resources>

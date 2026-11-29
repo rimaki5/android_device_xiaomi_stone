@@ -18,76 +18,41 @@
 
 package org.lineageos.settings.display;
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
+import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 import androidx.preference.PreferenceManager;
 
+import org.lineageos.settings.hbm.HBMModeTileService;
 import org.lineageos.settings.hbm.HBMUtils;
 import org.lineageos.settings.utils.FileUtils;
-
-import java.io.File;
 
 public class DcDimmingTileService extends TileService {
 
     public static final String DC_DIMMING_ENABLE_KEY = DcDimmingUtils.DC_DIMMING_ENABLE_KEY;
 
-    private BroadcastReceiver screenStateReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
-                SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
-                Editor editor = sharedPrefs.edit();
-                editor.putBoolean(DC_DIMMING_ENABLE_KEY, false);
-                editor.apply();
-                updateUI(false);
-                disableHBM();
-            }
-        }
-    };
-
     private void updateUI(boolean enabled) {
         final Tile tile = getQsTile();
         if (tile != null) {
-            tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+            if (!FileUtils.fileExists(DcDimmingUtils.DC_DIMMING_NODE)) {
+                tile.setState(Tile.STATE_UNAVAILABLE);
+            } else {
+                tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+            }
             tile.updateTile();
         }
     }
 
     private void disableHBM() {
         FileUtils.writeLine(HBMUtils.getHbmNode(), "0");
-        File hbmFile = new File(HBMUtils.getHbmNode());
-        hbmFile.setReadOnly();
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this);
         Editor editor = sharedPrefs.edit();
         editor.putBoolean(HBMUtils.KEY_HBM, false);
         editor.apply();
-        updateHBMUI(false);
-    }
-
-    private void updateHBMUI(boolean enabled) {
-        Intent intent = new Intent("org.lineageos.settings.hbm.UPDATE_TILE");
-        intent.putExtra("enabled", enabled);
-        sendBroadcast(intent);
-    }
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-        registerReceiver(screenStateReceiver, filter);
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        unregisterReceiver(screenStateReceiver);
+        TileService.requestListeningState(this,
+                new ComponentName(this, HBMModeTileService.class));
     }
 
     @Override
@@ -98,21 +63,19 @@ public class DcDimmingTileService extends TileService {
     }
 
     @Override
-    public void onStopListening() {
-        super.onStopListening();
-    }
-
-    @Override
     public void onClick() {
         super.onClick();
+        if (!FileUtils.fileExists(DcDimmingUtils.DC_DIMMING_NODE)) {
+            updateUI(false);
+            return;
+        }
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this);
         final boolean enabled = !(sharedPrefs.getBoolean(DC_DIMMING_ENABLE_KEY, false));
-        FileUtils.writeLine(DcDimmingUtils.DC_DIMMING_NODE, enabled ? "1" : "0");
-        File hbmFile = new File(HBMUtils.getHbmNode());
+        if (!FileUtils.writeLine(DcDimmingUtils.DC_DIMMING_NODE, enabled ? "1" : "0")) {
+            return;
+        }
         if (enabled) {
             disableHBM();
-        } else {
-            hbmFile.setWritable(true);
         }
         sharedPrefs.edit().putBoolean(DC_DIMMING_ENABLE_KEY, enabled).apply();
         updateUI(enabled);

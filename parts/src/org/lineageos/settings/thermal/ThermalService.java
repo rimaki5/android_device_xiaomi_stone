@@ -34,8 +34,9 @@ public class ThermalService extends Service {
     private static final String TAG = "ThermalService";
     private static final boolean DEBUG = false;
 
-    private boolean mScreenOn = true;
-    private String mCurrentApp = "";
+    private volatile boolean mScreenOn = true;
+    private volatile String mCurrentApp = "";
+    private final Object mLock = new Object();
     private ThermalUtils mThermalUtils;
 
     private IActivityTaskManager mActivityTaskManager;
@@ -43,6 +44,9 @@ public class ThermalService extends Service {
     private BroadcastReceiver mIntentReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            if (intent == null || intent.getAction() == null) {
+                return;
+            }
             switch (intent.getAction()) {
                 case Intent.ACTION_SCREEN_OFF:
                     mScreenOn = false;
@@ -59,13 +63,14 @@ public class ThermalService extends Service {
     @Override
     public void onCreate() {
         if (DEBUG) Log.d(TAG, "Creating service");
+        mThermalUtils = new ThermalUtils(this);
         try {
             mActivityTaskManager = ActivityTaskManager.getService();
-            mActivityTaskManager.registerTaskStackListener(mTaskListener);
-        } catch (RemoteException e) {
-            // Do nothing
+            if (mActivityTaskManager != null) {
+                mActivityTaskManager.registerTaskStackListener(mTaskListener);
+            }
+        } catch (RemoteException ignored) {
         }
-        mThermalUtils = new ThermalUtils(this);
         registerReceiver();
         super.onCreate();
     }
@@ -88,8 +93,7 @@ public class ThermalService extends Service {
             if (mActivityTaskManager != null) {
                 mActivityTaskManager.unregisterTaskStackListener(mTaskListener);
             }
-        } catch (RemoteException e) {
-            // Do nothing
+        } catch (RemoteException ignored) {
         }
         unregisterReceiver(mIntentReceiver);
         super.onDestroy();
@@ -103,10 +107,12 @@ public class ThermalService extends Service {
     }
 
     private void setThermalProfile() {
-        if (mScreenOn) {
-            mThermalUtils.setThermalProfile(mCurrentApp);
-        } else {
-            mThermalUtils.setDefaultThermalProfile();
+        synchronized (mLock) {
+            if (mScreenOn) {
+                mThermalUtils.setThermalProfile(mCurrentApp);
+            } else {
+                mThermalUtils.setDefaultThermalProfile();
+            }
         }
     }
 

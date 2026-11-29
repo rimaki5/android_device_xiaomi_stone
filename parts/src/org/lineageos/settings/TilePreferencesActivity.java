@@ -25,6 +25,7 @@ import android.util.Log;
 import org.lineageos.settings.dirac.DiracActivity;
 import org.lineageos.settings.kamisstuff.KamisStuffActivity;
 import org.lineageos.settings.kcal.KcalSettingsActivity;
+import org.lineageos.settings.refreshrate.RefreshActivity;
 import org.lineageos.settings.thermal.ThermalActivity;
 
 public class TilePreferencesActivity extends Activity {
@@ -54,6 +55,8 @@ public class TilePreferencesActivity extends Activity {
                 target = new Intent(this, org.lineageos.settings.hbm.HBMActivity.class);
             } else if (className.contains("BypassChargeTileService")) {
                 target = new Intent(this, org.lineageos.settings.charging.SmartChargingSettingsActivity.class);
+            } else if (className.contains("RefreshTileService")) {
+                target = new Intent(this, RefreshActivity.class);
             } else {
                 target = new Intent(this, KamisStuffActivity.class);
             }

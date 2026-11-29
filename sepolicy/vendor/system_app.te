@@ -9,6 +9,29 @@ allow system_app vendor_sysfs_battery_supply:file { getattr open read write };
 # Kernel Manager
 allow system_app sysfs_devices_system_cpu:file { open read write };
 allow system_app sysfs_devices_system_cpu:dir search;
+allow system_app vendor_sysfs_kgsl:dir r_dir_perms;
+allow system_app vendor_sysfs_kgsl:file rw_file_perms;
+allow system_app vendor_sysfs_kgsl:lnk_file read;
+allow system_app vendor_sysfs_kgsl_gpuclk:file r_file_perms;
+allow system_app sysfs_zram:dir r_dir_perms;
+allow system_app sysfs_zram:file rw_file_perms;
+allow system_app sysfs_block:dir r_dir_perms;
+allow system_app sysfs_block:file rw_file_perms;
+allow system_app sysfs_devices_block:dir r_dir_perms;
+allow system_app sysfs_devices_block:file rw_file_perms;
+allow system_app vendor_sysfs_block_io:file rw_file_perms;
+allow system_app vendor_proc_vm:dir search;
+allow system_app {
+    proc_dirty
+    proc_extra_free_kbytes
+    proc_loadavg
+    proc_max_map_count
+    proc_overcommit_memory
+    proc_page_cluster
+    proc_watermark_boost_factor
+    proc_watermark_scale_factor
+    vendor_proc_vm
+}:file r_file_perms;
 
 # Kcal
 allow system_app vendor_sysfs_kcal:dir search;

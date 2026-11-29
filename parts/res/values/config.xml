@@ -27,9 +27,6 @@
     <string name="config_kcalContSysNode" translatable="false">/sys/module/msm_drm/parameters/kcal_cont</string>
     <string name="config_kcalHueSysNode" translatable="false">/sys/module/msm_drm/parameters/kcal_hue</string>
 
-    <!-- Bypass charge sysfs node -->
-    <string name="config_bypassChargeSysNode" translatable="false">/sys/class/power_supply/battery/battery_charging_enabled</string>
-
     <!-- High touch polling rate sysfs node -->
     <string name="config_touchPollingSysNode" translatable="false">/sys/devices/virtual/touch/touch_dev/bump_sample_rate</string>
 

@@ -1,0 +1,2 @@
+# Kernel Manager (XiaomiParts)
+persist.sys.kernel.              u:object_r:system_kernel_prop:s0

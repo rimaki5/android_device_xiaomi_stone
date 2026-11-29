@@ -22,6 +22,5 @@ public final class DcDimmingUtils {
     public static final String HBM_NODE = "/sys/class/drm/card0-DSI-1/hbm";
 
     private DcDimmingUtils() {
-        // Utility class
     }
 }

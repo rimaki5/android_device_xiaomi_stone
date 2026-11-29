@@ -32,13 +32,16 @@ import com.android.settingslib.applications.AppUtils;
 
 import org.lineageos.settings.utils.FileUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public final class ThermalUtils {
 
     private static final String THERMAL_CONTROL = "thermal_control_v2";
+    private static final String THERMAL_GLOBAL_STATE = "thermal.global_state";
 
+    public static final int STATE_GLOBAL_OFF = -1;
     protected static final int STATE_DEFAULT = 0;
     protected static final int STATE_BENCHMARK = 1;
     protected static final int STATE_BROWSER = 2;
@@ -55,7 +58,7 @@ public final class ThermalUtils {
         STATE_BROWSER, "11",
         STATE_CAMERA, "12",
         STATE_DIALER, "8",
-        STATE_GAMING, "13",
+        STATE_GAMING, "15",
         STATE_NAVIGATION, "19",
         STATE_STREAMING, "4",
         STATE_VIDEO, "21"
@@ -85,8 +88,30 @@ public final class ThermalUtils {
     }
 
     public static void startService(Context context) {
+        new ThermalUtils(context).applyBaselineFromGlobal();
         context.startServiceAsUser(new Intent(context, ThermalService.class),
                 UserHandle.CURRENT);
+    }
+
+    public int getGlobalState() {
+        return mSharedPrefs.getInt(THERMAL_GLOBAL_STATE, STATE_GLOBAL_OFF);
+    }
+
+    public void setGlobalState(int state) {
+        if (state < STATE_GLOBAL_OFF || state > STATE_VIDEO) {
+            state = STATE_GLOBAL_OFF;
+        }
+        mSharedPrefs.edit().putInt(THERMAL_GLOBAL_STATE, state).apply();
+        applyBaselineFromGlobal();
+    }
+
+    public void applyBaselineFromGlobal() {
+        int globalState = getGlobalState();
+        if (globalState != STATE_GLOBAL_OFF) {
+            FileUtils.writeLine(THERMAL_SCONFIG, THERMAL_STATE_MAP.get(globalState));
+        } else {
+            setDefaultThermalProfile();
+        }
     }
 
     private void writeValue(String profiles) {
@@ -105,76 +130,91 @@ public final class ThermalUtils {
         return value;
     }
 
-    protected void writePackage(String packageName, int mode) {
-        String value = getValue();
-        value = value.replace(packageName + ",", "");
-        String[] modes = value.split(":");
-        String finalString;
+    private List<String> parsePackages(String section) {
+        List<String> list = new ArrayList<>();
+        if (section == null || section.isEmpty()) {
+            return list;
+        }
+        int eqIndex = section.indexOf('=');
+        String content = (eqIndex >= 0) ? section.substring(eqIndex + 1) : section;
+        for (String pkg : content.split(",")) {
+            String trimmed = pkg.trim();
+            if (!trimmed.isEmpty()) {
+                list.add(trimmed);
+            }
+        }
+        return list;
+    }
 
-        switch (mode) {
-            case STATE_BENCHMARK:
-                modes[0] = modes[0] + packageName + ",";
-                break;
-            case STATE_BROWSER:
-                modes[1] = modes[1] + packageName + ",";
-                break;
-            case STATE_CAMERA:
-                modes[2] = modes[2] + packageName + ",";
-                break;
-            case STATE_DIALER:
-                modes[3] = modes[3] + packageName + ",";
-                break;
-            case STATE_GAMING:
-                modes[4] = modes[4] + packageName + ",";
-                break;
-            case STATE_NAVIGATION:
-                modes[5] = modes[5] + packageName + ",";
-                break;
-            case STATE_STREAMING:
-                modes[6] = modes[6] + packageName + ",";
-                break;
-            case STATE_VIDEO:
-                modes[7] = modes[7] + packageName + ",";
-                break;
-            case STATE_DEFAULT:
-                modes[8] = modes[8] + packageName + ",";
-                break;
+    protected void writePackage(String packageName, int mode) {
+        if (packageName == null || packageName.isEmpty()) {
+            return;
+        }
+        String value = getValue();
+        String[] modes = value.split(":", -1);
+        String[] prefixes = {
+                THERMAL_BENCHMARK, THERMAL_BROWSER, THERMAL_CAMERA,
+                THERMAL_DIALER, THERMAL_GAMING, THERMAL_NAVIGATION,
+                THERMAL_STREAMING, THERMAL_VIDEO, THERMAL_DEFAULT
+        };
+        int[] states = {
+                STATE_BENCHMARK, STATE_BROWSER, STATE_CAMERA,
+                STATE_DIALER, STATE_GAMING, STATE_NAVIGATION,
+                STATE_STREAMING, STATE_VIDEO, STATE_DEFAULT
+        };
+
+        String[] updated = new String[prefixes.length];
+        for (int i = 0; i < prefixes.length; i++) {
+            String section = i < modes.length ? modes[i] : prefixes[i];
+            List<String> packages = parsePackages(section);
+            packages.remove(packageName);
+            if (mode == states[i]) {
+                packages.add(packageName);
+            }
+            updated[i] = prefixes[i] + (packages.isEmpty() ? "" : String.join(",", packages) + ",");
         }
 
-        finalString = modes[0] + ":" + modes[1] + ":" + modes[2] + ":" + modes[3] + ":" +
-                modes[4] + ":" + modes[5] + ":" + modes[6] + ":" + modes[7] + ":" + modes[8];
+        writeValue(String.join(":", updated));
+    }
 
-        writeValue(finalString);
+    private int getExplicitStateForPackage(String packageName) {
+        if (packageName == null || packageName.isEmpty()) {
+            return -1;
+        }
+        String value = getValue();
+        String[] modes = value.split(":", -1);
+        if (modes.length > 0 && parsePackages(modes[0]).contains(packageName)) {
+            return STATE_BENCHMARK;
+        } else if (modes.length > 1 && parsePackages(modes[1]).contains(packageName)) {
+            return STATE_BROWSER;
+        } else if (modes.length > 2 && parsePackages(modes[2]).contains(packageName)) {
+            return STATE_CAMERA;
+        } else if (modes.length > 3 && parsePackages(modes[3]).contains(packageName)) {
+            return STATE_DIALER;
+        } else if (modes.length > 4 && parsePackages(modes[4]).contains(packageName)) {
+            return STATE_GAMING;
+        } else if (modes.length > 5 && parsePackages(modes[5]).contains(packageName)) {
+            return STATE_NAVIGATION;
+        } else if (modes.length > 6 && parsePackages(modes[6]).contains(packageName)) {
+            return STATE_STREAMING;
+        } else if (modes.length > 7 && parsePackages(modes[7]).contains(packageName)) {
+            return STATE_VIDEO;
+        } else if (modes.length > 8 && parsePackages(modes[8]).contains(packageName)) {
+            return STATE_DEFAULT;
+        }
+        return -1;
     }
 
     protected int getStateForPackage(String packageName) {
-        String value = getValue();
-        String[] modes = value.split(":");
-        int state = STATE_DEFAULT;
-        if (modes[0].contains(packageName + ",")) {
-            state = STATE_BENCHMARK;
-        } else if (modes[1].contains(packageName + ",")) {
-            state = STATE_BROWSER;
-        } else if (modes[2].contains(packageName + ",")) {
-            state = STATE_CAMERA;
-        } else if (modes[3].contains(packageName + ",")) {
-            state = STATE_DIALER;
-        } else if (modes[4].contains(packageName + ",")) {
-            state = STATE_GAMING;
-        } else if (modes[5].contains(packageName + ",")) {
-            state = STATE_NAVIGATION;
-        } else if (modes[6].contains(packageName + ",")) {
-            state = STATE_STREAMING;
-        } else if (modes[7].contains(packageName + ",")) {
-            state = STATE_VIDEO;
-        } else if (modes[8].contains(packageName + ",")) {
-            state = STATE_DEFAULT;
-        } else {
-            // derive a default state based on package name
-            state = getDefaultStateForPackage(packageName);
+        if (packageName == null || packageName.isEmpty()) {
+            return STATE_DEFAULT;
         }
-
-        return state;
+        int explicitState = getExplicitStateForPackage(packageName);
+        if (explicitState != -1) {
+            return explicitState;
+        }
+        // derive a default state based on package name
+        return getDefaultStateForPackage(packageName);
     }
 
     protected void setDefaultThermalProfile() {
@@ -182,7 +222,17 @@ public final class ThermalUtils {
     }
 
     protected void setThermalProfile(String packageName) {
-        final int state = getStateForPackage(packageName);
+        int explicitState = getExplicitStateForPackage(packageName);
+        final int state;
+        if (explicitState != -1) {
+            // Explicit per-app profile always takes priority over global
+            state = explicitState;
+        } else {
+            int globalState = getGlobalState();
+            state = (globalState != STATE_GLOBAL_OFF)
+                    ? globalState
+                    : getDefaultStateForPackage(packageName);
+        }
         FileUtils.writeLine(THERMAL_SCONFIG, THERMAL_STATE_MAP.get(state));
     }
 
@@ -226,7 +276,6 @@ public final class ThermalUtils {
         } else {
             return STATE_DEFAULT;
         }
-        // TODO: STATE_BENCHMARK, STATE_STREAMING
     }
 
     private boolean isCameraApp(String packageName) {

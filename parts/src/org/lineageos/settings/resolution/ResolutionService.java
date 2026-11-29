@@ -32,30 +32,32 @@ import android.os.RemoteException;
 public class ResolutionService extends Service {
 
     private static final String TAG = "ResolutionService";
-    private static final boolean DEBUG = true;
-    private String mPreviousApp;
+    private static final boolean DEBUG = false;
+    private volatile String mPreviousApp = "";
+    private final Object mLock = new Object();
     private ResolutionUtils mResolutionUtils;
     private IActivityTaskManager mActivityTaskManager;
 
     private BroadcastReceiver mIntentReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            mPreviousApp = "";
+            synchronized (mLock) {
+                mPreviousApp = "";
+            }
         }
     };
 
     @Override
     public void onCreate() {
         if (DEBUG) Log.d(TAG, "Creating service");
-
+        mResolutionUtils = new ResolutionUtils(this);
         try {
             mActivityTaskManager = ActivityTaskManager.getService();
-            mActivityTaskManager.registerTaskStackListener(mTaskListener);
-        } catch (RemoteException e) {
-            // Do nothing
+            if (mActivityTaskManager != null) {
+                mActivityTaskManager.registerTaskStackListener(mTaskListener);
+            }
+        } catch (RemoteException ignored) {
         }
-
-        mResolutionUtils = new ResolutionUtils(this);
         registerReceiver();
         super.onCreate();
     }
@@ -78,8 +80,7 @@ public class ResolutionService extends Service {
             if (mActivityTaskManager != null) {
                 mActivityTaskManager.unregisterTaskStackListener(mTaskListener);
             }
-        } catch (RemoteException e) {
-            // Do nothing
+        } catch (RemoteException ignored) {
         }
         unregisterReceiver(mIntentReceiver);
         super.onDestroy();
@@ -102,18 +103,14 @@ public class ResolutionService extends Service {
                 }
 
                 String foregroundApp = info.topActivity.getPackageName();
-                int state = mResolutionUtils.getStateForPackage(foregroundApp);
-
-                if (!mResolutionUtils.isAppInList) {
-                    mResolutionUtils.restoreDefaultResolution();
+                synchronized (mLock) {
+                    if (!foregroundApp.equals(mPreviousApp)) {
+                        mResolutionUtils.setResolution(foregroundApp);
+                        mPreviousApp = foregroundApp;
+                    }
                 }
-
-                if (!foregroundApp.equals(mPreviousApp)) {
-                    mResolutionUtils.setResolution(foregroundApp);
-                    mPreviousApp = foregroundApp;
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+            } catch (RemoteException e) {
+                Log.e(TAG, "Unable to query focused task", e);
             }
         }
     };

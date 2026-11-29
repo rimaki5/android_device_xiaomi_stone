@@ -15,3 +15,6 @@ allow system_app {
 }:service_manager find;
 
 binder_call(system_app, gpuservice)
+
+# Kernel Manager (XiaomiParts)
+set_prop(system_app, system_kernel_prop)

@@ -60,4 +60,20 @@ genfscon sysfs /module/msm_drm/parameters/kcal_val     u:object_r:vendor_sysfs_k
 
 # Touch
 genfscon sysfs /devices/virtual/touch/touch_dev/bump_sample_rate u:object_r:vendor_sysfs_touch:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_mode u:object_r:vendor_sysfs_touch:s0
 genfscon sysfs /devices/platform/soc/4c88000.i2c/i2c-2/2-0038/fts_gesture_mode u:object_r:vendor_sysfs_touch:s0
+
+# Kernel Manager
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/scheduler     u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:1/block/sdb/queue/scheduler     u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:2/block/sdc/queue/scheduler     u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:3/block/sdd/queue/scheduler     u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:4/block/sde/queue/scheduler     u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:5/block/sdf/queue/scheduler     u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/read_ahead_kb u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:1/block/sdb/queue/read_ahead_kb u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:2/block/sdc/queue/read_ahead_kb u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:3/block/sdd/queue/read_ahead_kb u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:4/block/sde/queue/read_ahead_kb u:object_r:vendor_sysfs_block_io:s0
+genfscon sysfs /devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:5/block/sdf/queue/read_ahead_kb u:object_r:vendor_sysfs_block_io:s0
+genfscon proc /sys/vm                                                                                      u:object_r:vendor_proc_vm:s0

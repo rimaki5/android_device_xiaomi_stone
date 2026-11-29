@@ -39,6 +39,6 @@ public class FastChargeUtils {
     }
 
     public boolean isBypassChargeSupported() {
-        return mChargingUtils.isSupported();
+        return mChargingUtils.isBypassModeSupported();
     }
 }

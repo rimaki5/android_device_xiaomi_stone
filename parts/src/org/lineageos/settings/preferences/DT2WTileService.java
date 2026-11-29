@@ -30,8 +30,12 @@ public class DT2WTileService extends TileService {
     private void updateTile() {
         final Tile tile = getQsTile();
         if (tile != null) {
-            boolean enabled = DT2WSwitchPreference.readFromSysfs();
-            tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+            if (!DT2WSwitchPreference.isSupported(this)) {
+                tile.setState(Tile.STATE_UNAVAILABLE);
+            } else {
+                boolean enabled = DT2WSwitchPreference.readFromSysfs(this);
+                tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+            }
             tile.updateTile();
         }
     }
@@ -39,9 +43,13 @@ public class DT2WTileService extends TileService {
     @Override
     public void onClick() {
         super.onClick();
-        boolean currentState = DT2WSwitchPreference.readFromSysfs();
+        if (!DT2WSwitchPreference.isSupported(this)) {
+            updateTile();
+            return;
+        }
+        boolean currentState = DT2WSwitchPreference.readFromSysfs(this);
         boolean newState = !currentState;
-        DT2WSwitchPreference.writeToSysfs(newState);
+        DT2WSwitchPreference.writeToSysfs(this, newState);
         DT2WSwitchPreference.syncSettings(this, newState);
         updateTile();
     }

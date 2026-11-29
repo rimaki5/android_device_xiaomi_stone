@@ -32,29 +32,43 @@ import android.os.RemoteException;
 public class RefreshService extends Service {
 
     private static final String TAG = "RefreshService";
-    private static final boolean DEBUG = true;
+    private static final boolean DEBUG = false;
 
-    private String mPreviousApp;
+    private volatile String mPreviousApp = "";
+    private final Object mLock = new Object();
     private RefreshUtils mRefreshUtils;
     private IActivityTaskManager mActivityTaskManager;
 
     private BroadcastReceiver mIntentReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            mPreviousApp = "";
+            if (intent == null || intent.getAction() == null) {
+                return;
+            }
+            String action = intent.getAction();
+            synchronized (mLock) {
+                mPreviousApp = "";
+                if (Intent.ACTION_SCREEN_OFF.equals(action) && mRefreshUtils != null) {
+                    mRefreshUtils.cleanup();
+                }
+            }
+            if (Intent.ACTION_SCREEN_ON.equals(action)) {
+                updateForegroundRefreshRate();
+            }
         }
     };
 
     @Override
     public void onCreate() {
         if (DEBUG) Log.d(TAG, "Creating service");
+        mRefreshUtils = new RefreshUtils(this);
         try {
             mActivityTaskManager = ActivityTaskManager.getService();
-            mActivityTaskManager.registerTaskStackListener(mTaskListener);
-        } catch (RemoteException e) {
-            // Do nothing
+            if (mActivityTaskManager != null) {
+                mActivityTaskManager.registerTaskStackListener(mTaskListener);
+            }
+        } catch (RemoteException ignored) {
         }
-        mRefreshUtils = new RefreshUtils(this);
         registerReceiver();
         super.onCreate();
     }
@@ -77,8 +91,7 @@ public class RefreshService extends Service {
             if (mActivityTaskManager != null) {
                 mActivityTaskManager.unregisterTaskStackListener(mTaskListener);
             }
-        } catch (RemoteException e) {
-            // Do nothing
+        } catch (RemoteException ignored) {
         }
         unregisterReceiver(mIntentReceiver);
         if (mRefreshUtils != null) {
@@ -94,15 +107,17 @@ public class RefreshService extends Service {
         this.registerReceiver(mIntentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
     }
 
-    private final TaskStackListener mTaskListener = new TaskStackListener() {
-        @Override
-        public void onTaskStackChanged() {
-            try {
-                final RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
-                if (info == null || info.topActivity == null) {
-                    return;
-                }
-                String foregroundApp = info.topActivity.getPackageName();
+    private void updateForegroundRefreshRate() {
+        if (mActivityTaskManager == null || mRefreshUtils == null) {
+            return;
+        }
+        try {
+            final RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
+            if (info == null || info.topActivity == null) {
+                return;
+            }
+            String foregroundApp = info.topActivity.getPackageName();
+            synchronized (mLock) {
                 int state = mRefreshUtils.getStateForPackage(foregroundApp);
 
                 if (!mRefreshUtils.isAppInList) {
@@ -112,13 +127,19 @@ public class RefreshService extends Service {
                 if (!foregroundApp.equals(mPreviousApp)) {
                     mRefreshUtils.setRefreshRate(foregroundApp);
                     mPreviousApp = foregroundApp;
-                }
-                if (state == RefreshUtils.STATE_LAND && mRefreshUtils.isAppInList) {
+                } else if (state == RefreshUtils.STATE_LAND && mRefreshUtils.isAppInList) {
                     mRefreshUtils.checkOrientationAndSetRate(foregroundApp);
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
+        } catch (RemoteException e) {
+            Log.e(TAG, "Unable to query focused task", e);
+        }
+    }
+
+    private final TaskStackListener mTaskListener = new TaskStackListener() {
+        @Override
+        public void onTaskStackChanged() {
+            updateForegroundRefreshRate();
         }
     };
 }

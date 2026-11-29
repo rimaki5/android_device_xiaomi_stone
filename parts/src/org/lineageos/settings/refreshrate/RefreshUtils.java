@@ -19,12 +19,16 @@ package org.lineageos.settings.refreshrate;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.UserHandle;
-
 import android.provider.Settings;
 import android.view.OrientationEventListener;
-import android.content.res.Configuration;
+
 import androidx.preference.PreferenceManager;
+
+import org.lineageos.settings.utils.RomUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,8 +37,8 @@ public final class RefreshUtils {
 
     private static final String REFRESH_CONTROL = "refresh_control";
 
-    private float defaultMaxRate;
-    private float defaultMinRate;
+    private volatile float defaultMaxRate;
+    private volatile float defaultMinRate;
     private static final String KEY_PEAK_REFRESH_RATE = "peak_refresh_rate";
     private static final String KEY_MIN_REFRESH_RATE = "min_refresh_rate";
     private static final String KEY_MIUI_REFRESH_RATE = "miui_refresh_rate";
@@ -42,7 +46,7 @@ public final class RefreshUtils {
     private static final String KEY_OPLUS_REFRESH_RATE = "oplus_customize_screen_refresh_rate";
 
     private Context mContext;
-    protected boolean isAppInList = false;
+    protected volatile boolean isAppInList = false;
 
     protected static final int STATE_DEFAULT = 0;
     protected static final int STATE_STANDARD = 1;
@@ -50,8 +54,8 @@ public final class RefreshUtils {
     protected static final int STATE_LAND = 3;
 
     private static final float REFRESH_STATE_DEFAULT = 120f;
-    private static final float REFRESH_STATE_STANDARD = 60f;
-    private static final float REFRESH_STATE_EXTREME = 120f;
+    static final float REFRESH_STATE_STANDARD = 60f;
+    static final float REFRESH_STATE_EXTREME = 120f;
     private static final float REFRESH_STATE_LAND = 60f;
 
     private static final String REFRESH_STANDARD = "refresh.standard=";
@@ -59,9 +63,12 @@ public final class RefreshUtils {
     private static final String REFRESH_LAND = "refresh.land=";
 
     private SharedPreferences mSharedPrefs;
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+    private final Object mStateLock = new Object();
 
     private OrientationEventListener orientationListener;
-    private boolean isLandscape = false;
+    private volatile boolean isLandscape = false;
+    private volatile boolean isLandModeActive = false;
 
     protected RefreshUtils(Context context) {
         mSharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -75,10 +82,15 @@ public final class RefreshUtils {
     }
 
     protected void cleanup() {
-        if (orientationListener != null) {
-            orientationListener.disable();
-            orientationListener = null;
+        synchronized (mStateLock) {
+            isLandModeActive = false;
         }
+        mMainHandler.post(() -> {
+            if (orientationListener != null) {
+                orientationListener.disable();
+                orientationListener = null;
+            }
+        });
     }
 
     private void writeValue(String profiles) {
@@ -86,102 +98,152 @@ public final class RefreshUtils {
     }
 
     protected void getOldRate() {
-        defaultMaxRate = Settings.System.getFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, REFRESH_STATE_DEFAULT);
-        defaultMinRate = Settings.System.getFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, REFRESH_STATE_DEFAULT);
-        if (defaultMaxRate == 0.0f) {
-            int oplusRate = Settings.Secure.getInt(mContext.getContentResolver(), KEY_OPLUS_REFRESH_RATE, 0);
+        if (RomUtils.isOplusRom()) {
+            int oplusRate = Settings.Secure.getInt(
+                    mContext.getContentResolver(), KEY_OPLUS_REFRESH_RATE, 0);
             if (oplusRate == 2) {
                 defaultMaxRate = REFRESH_STATE_STANDARD;
             } else if (oplusRate == 3) {
                 defaultMaxRate = REFRESH_STATE_EXTREME;
             } else {
-                int miuiRate = Settings.Secure.getInt(mContext.getContentResolver(), KEY_MIUI_REFRESH_RATE, 0);
-                if (miuiRate > 0) {
-                    defaultMaxRate = (float) miuiRate;
-                } else {
-                    defaultMaxRate = REFRESH_STATE_DEFAULT;
-                }
+                defaultMaxRate = REFRESH_STATE_DEFAULT;
             }
-        }
-        if (defaultMinRate == 0.0f) {
-            int userRate = Settings.Secure.getInt(mContext.getContentResolver(), KEY_USER_REFRESH_RATE, 0);
-            if (userRate > 0) {
-                defaultMinRate = (float) userRate;
-            } else {
+            defaultMinRate = defaultMaxRate;
+        } else if (RomUtils.isMiuiRom()) {
+            int miuiRate = Settings.Secure.getInt(
+                    mContext.getContentResolver(), KEY_MIUI_REFRESH_RATE, 0);
+            int userRate = Settings.Secure.getInt(
+                    mContext.getContentResolver(), KEY_USER_REFRESH_RATE, 0);
+            defaultMaxRate = (miuiRate > 0) ? (float) miuiRate : REFRESH_STATE_DEFAULT;
+            defaultMinRate = (userRate > 0) ? (float) userRate : defaultMaxRate;
+        } else {
+            // AOSP
+            defaultMaxRate = Settings.System.getFloat(
+                    mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, REFRESH_STATE_DEFAULT);
+            defaultMinRate = Settings.System.getFloat(
+                    mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, REFRESH_STATE_DEFAULT);
+            if (defaultMaxRate <= 0.0f) {
+                defaultMaxRate = REFRESH_STATE_DEFAULT;
+            }
+            if (defaultMinRate <= 0.0f) {
                 defaultMinRate = REFRESH_STATE_DEFAULT;
             }
         }
     }
 
-    private float getUserMaxRefreshRate() {
-        return Settings.System.getFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, REFRESH_STATE_DEFAULT);
-    }
-
-    private float getUserMinRefreshRate() {
-        return Settings.System.getFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, REFRESH_STATE_DEFAULT);
-    }
-
     private void initializeOrientationListener(String packageName) {
-        if (orientationListener != null) {
-            orientationListener.disable();
-        }
-
-        orientationListener = new OrientationEventListener(mContext) {
-            @Override
-            public void onOrientationChanged(int orientation) {
-                if (orientation == ORIENTATION_UNKNOWN) {
-                    return;
-                }
-
-                int currentOrientation = mContext.getResources().getConfiguration().orientation;
-                boolean newIsLandscape = (currentOrientation == Configuration.ORIENTATION_LANDSCAPE);
-                if (newIsLandscape != isLandscape) {
-                    isLandscape = newIsLandscape;
-                    adjustRefreshRateForOrientation(packageName);
-                }
+        mMainHandler.post(() -> {
+            if (orientationListener != null) {
+                orientationListener.disable();
             }
-        };
 
-        if (orientationListener.canDetectOrientation()) {
-            orientationListener.enable();
-        } else {
-            orientationListener.disable();
-        }
+            orientationListener = new OrientationEventListener(mContext) {
+                @Override
+                public void onOrientationChanged(int orientation) {
+                    if (orientation == ORIENTATION_UNKNOWN) {
+                        return;
+                    }
+
+                    int currentOrientation = mContext.getResources().getConfiguration().orientation;
+                    boolean newIsLandscape = (currentOrientation == Configuration.ORIENTATION_LANDSCAPE);
+                    boolean changed = false;
+                    synchronized (mStateLock) {
+                        if (newIsLandscape != isLandscape) {
+                            isLandscape = newIsLandscape;
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        adjustRefreshRateForOrientation(packageName);
+                    }
+                }
+            };
+
+            if (orientationListener.canDetectOrientation()) {
+                orientationListener.enable();
+            } else {
+                orientationListener.disable();
+            }
+        });
     }
 
     private void adjustRefreshRateForOrientation(String packageName) {
-        float minRate = defaultMinRate;
-        float maxRate = (isLandscape && isAppInList) ? REFRESH_STATE_LAND : REFRESH_STATE_EXTREME;
+        final float minRate;
+        final float maxRate;
+        synchronized (mStateLock) {
+            if (!isLandModeActive || !isAppInList) {
+                return;
+            }
+            minRate = defaultMinRate;
+            maxRate = isLandscape ? REFRESH_STATE_LAND : defaultMaxRate;
+        }
         setRefreshRate(minRate, maxRate);
     }
 
     protected void checkOrientationAndSetRate(String packageName) {
         int currentOrientation = mContext.getResources().getConfiguration().orientation;
-        isLandscape = (currentOrientation == Configuration.ORIENTATION_LANDSCAPE);
+        synchronized (mStateLock) {
+            isLandscape = (currentOrientation == Configuration.ORIENTATION_LANDSCAPE);
+        }
         adjustRefreshRateForOrientation(packageName);
     }
 
-    private void setLandscapeModeRefreshRate() {
-        setRefreshRate(REFRESH_STATE_LAND, REFRESH_STATE_LAND);
-    }
-
-    private void setPortraitModeRefreshRate() {
-        setRefreshRate(REFRESH_STATE_EXTREME, REFRESH_STATE_EXTREME);
-    }
-
-    private int getOplusRefreshRateValue(float rate) {
+    private static int getOplusRefreshRateValue(float rate) {
         return (rate <= REFRESH_STATE_STANDARD) ? 2 : 3;
+    }
+
+    public static float getGlobalRefreshRate(Context context) {
+        if (RomUtils.isOplusRom()) {
+            int oplusRate = Settings.Secure.getInt(
+                    context.getContentResolver(), KEY_OPLUS_REFRESH_RATE, 3);
+            return (oplusRate == 2) ? REFRESH_STATE_STANDARD : REFRESH_STATE_EXTREME;
+        } else if (RomUtils.isMiuiRom()) {
+            int miuiRate = Settings.Secure.getInt(
+                    context.getContentResolver(), KEY_MIUI_REFRESH_RATE, (int) REFRESH_STATE_DEFAULT);
+            return (miuiRate > 0) ? (float) miuiRate : REFRESH_STATE_DEFAULT;
+        } else {
+            float peak = Settings.System.getFloat(
+                    context.getContentResolver(), KEY_PEAK_REFRESH_RATE, REFRESH_STATE_DEFAULT);
+            return (peak > 0.0f) ? peak : REFRESH_STATE_DEFAULT;
+        }
+    }
+
+    public static void setGlobalRefreshRate(Context context, float rate) {
+        if (RomUtils.isOplusRom()) {
+            Settings.Secure.putInt(context.getContentResolver(),
+                    KEY_OPLUS_REFRESH_RATE, getOplusRefreshRateValue(rate));
+        } else if (RomUtils.isMiuiRom()) {
+            Settings.Secure.putInt(context.getContentResolver(),
+                    KEY_USER_REFRESH_RATE, (int) rate);
+            Settings.Secure.putInt(context.getContentResolver(),
+                    KEY_MIUI_REFRESH_RATE, (int) rate);
+        } else {
+            Settings.System.putFloat(context.getContentResolver(),
+                    KEY_MIN_REFRESH_RATE, rate);
+            Settings.System.putFloat(context.getContentResolver(),
+                    KEY_PEAK_REFRESH_RATE, rate);
+        }
     }
 
     private void setRefreshRate(float minRate, float maxRate) {
         if (minRate > maxRate) {
             minRate = maxRate;
         }
-        Settings.System.putFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, minRate);
-        Settings.System.putFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, maxRate);
-        Settings.Secure.putInt(mContext.getContentResolver(), KEY_USER_REFRESH_RATE, (int) maxRate);
-        Settings.Secure.putInt(mContext.getContentResolver(), KEY_MIUI_REFRESH_RATE, (int) maxRate);
-        Settings.Secure.putInt(mContext.getContentResolver(), KEY_OPLUS_REFRESH_RATE, getOplusRefreshRateValue(maxRate));
+        if (RomUtils.isOplusRom()) {
+            Settings.Secure.putInt(mContext.getContentResolver(),
+                    KEY_OPLUS_REFRESH_RATE, getOplusRefreshRateValue(maxRate));
+        } else if (RomUtils.isMiuiRom()) {
+            Settings.Secure.putInt(mContext.getContentResolver(),
+                    KEY_USER_REFRESH_RATE, (int) maxRate);
+            Settings.Secure.putInt(mContext.getContentResolver(),
+                    KEY_MIUI_REFRESH_RATE, (int) maxRate);
+        } else {
+            // AOSP
+            Settings.System.putFloat(mContext.getContentResolver(),
+                    KEY_MIN_REFRESH_RATE, minRate);
+            Settings.System.putFloat(mContext.getContentResolver(),
+                    KEY_PEAK_REFRESH_RATE, maxRate);
+        }
     }
 
     private String getValue() {
@@ -280,24 +342,36 @@ public final class RefreshUtils {
         int state = getStateForPackage(packageName);
         float maxRate = defaultMaxRate;
         float minRate = defaultMinRate;
-        isAppInList = false;
+        boolean wasAppInList;
+        synchronized (mStateLock) {
+            wasAppInList = isAppInList;
+            isAppInList = false;
+            if (state == STATE_STANDARD) {
+                isAppInList = true;
+            } else if (state == STATE_EXTREME) {
+                isAppInList = true;
+            } else if (state == STATE_LAND) {
+                isAppInList = true;
+                isLandModeActive = true;
+            }
+        }
 
         if (state == STATE_STANDARD) {
             cleanup();
             maxRate = REFRESH_STATE_STANDARD;
-            isAppInList = true;
         } else if (state == STATE_EXTREME) {
             cleanup();
             maxRate = REFRESH_STATE_EXTREME;
-            isAppInList = true;
         } else if (state == STATE_LAND) {
-            isAppInList = true;
             initializeOrientationListener(packageName);
             checkOrientationAndSetRate(packageName);
             return;
         } else {
             // STATE_DEFAULT: Not in list
             cleanup();
+            if (!wasAppInList) {
+                return;
+            }
         }
 
         setRefreshRate(minRate, maxRate);

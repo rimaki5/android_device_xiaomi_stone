@@ -28,23 +28,31 @@ import android.view.IWindowManager;
 import android.view.WindowManagerGlobal;
 import androidx.preference.PreferenceManager;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class ResolutionUtils {
 
     private static final String TAG = "ResolutionUtils";
 
-    // Per-app list buckets
     private static final String RESOLUTION_CONTROL = "resolutioncontrol";
     private static final String RESOLUTION_480P = "resolution.480p";
     private static final String RESOLUTION_540P = "resolution.540p";
     private static final String RESOLUTION_720P = "resolution.720p";
     private static final String RESOLUTION_1080P = "resolution.1080p";
     private static final String RESOLUTION_1_5K = "resolution.1.5k";
-    private static final int BUCKET_COUNT = 5;
+    private static final String[] BUCKET_PREFIXES = {
+            RESOLUTION_480P,
+            RESOLUTION_540P,
+            RESOLUTION_720P,
+            RESOLUTION_1080P,
+            RESOLUTION_1_5K
+    };
+    private static final int BUCKET_COUNT = BUCKET_PREFIXES.length;
 
-    // System-wide baseline state
     private static final String RESOLUTION_GLOBAL_STATE = "resolution.global_state";
+    private static final String RESOLUTION_SAVED_USER_DENSITY = "resolution.saved_user_density";
 
-    // States
     protected static final int STATE_DEFAULT = 0;
     protected static final int STATE_480P = 1;
     protected static final int STATE_540P = 2;
@@ -63,9 +71,10 @@ public final class ResolutionUtils {
 
     protected boolean isAppInList = false;
 
-    // State tracking to prevent aggressive resets
-    private int mCurrentState = STATE_DEFAULT;
-    private int mSavedUserDensity = -1;
+    // Shared state tracking across instances to prevent stale state between Service and Activities
+    private static int sCurrentState = STATE_DEFAULT;
+    private static int sSavedUserDensity = -1;
+    private static boolean sInitialized = false;
 
     private static class ResolutionConfig {
         int width;
@@ -79,12 +88,11 @@ public final class ResolutionUtils {
         }
     }
 
-    private static ResolutionConfig[] RESOLUTION_CONFIGS = new ResolutionConfig[6];
+    private static final ResolutionConfig[] RESOLUTION_CONFIGS = new ResolutionConfig[6];
 
     private final SharedPreferences mSharedPrefs;
     private final Context mContext;
 
-    // Native baselines from physical mode and initial density
     private int mStockWidth;
     private int mStockHeight;
     private int mInitialDensity;
@@ -92,9 +100,15 @@ public final class ResolutionUtils {
     protected ResolutionUtils(Context context) {
         mContext = context.getApplicationContext();
         mSharedPrefs = PreferenceManager.getDefaultSharedPreferences(mContext);
-        initializeStockBaselines();
-        calculateResolutionConfigs();
-        mCurrentState = getCurrentActualState();
+        synchronized (ResolutionUtils.class) {
+            initializeStockBaselines();
+            calculateResolutionConfigs();
+            if (!sInitialized) {
+                sSavedUserDensity = mSharedPrefs.getInt(RESOLUTION_SAVED_USER_DENSITY, -1);
+                sCurrentState = getCurrentActualState();
+                sInitialized = true;
+            }
+        }
     }
 
     public static void startService(Context context) {
@@ -104,10 +118,15 @@ public final class ResolutionUtils {
 
     private void initializeStockBaselines() {
         DisplayManager dm = mContext.getSystemService(DisplayManager.class);
-        Display d = dm.getDisplay(Display.DEFAULT_DISPLAY);
-        Display.Mode mode = d.getMode();
-        mStockWidth = mode.getPhysicalWidth();
-        mStockHeight = mode.getPhysicalHeight();
+        Display d = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        Display.Mode mode = d != null ? d.getMode() : null;
+        if (mode != null) {
+            mStockWidth = mode.getPhysicalWidth();
+            mStockHeight = mode.getPhysicalHeight();
+        } else {
+            mStockWidth = 1080;
+            mStockHeight = 2400;
+        }
 
         try {
             IWindowManager wm = WindowManagerGlobal.getWindowManagerService();
@@ -152,8 +171,6 @@ public final class ResolutionUtils {
         RESOLUTION_CONFIGS[STATE_1_5K] = new ResolutionConfig(w1_5k, h1_5k, d1_5k);
     }
 
-    // ----- System-wide baseline -----
-
     public int getGlobalState() {
         return mSharedPrefs.getInt(RESOLUTION_GLOBAL_STATE, STATE_DEFAULT);
     }
@@ -174,8 +191,6 @@ public final class ResolutionUtils {
         applyBaselineFromGlobal();
     }
 
-    // ----- Per-app list management -----
-
     private void writeValue(String profiles) {
         mSharedPrefs.edit().putString(RESOLUTION_CONTROL, profiles).apply();
     }
@@ -187,7 +202,7 @@ public final class ResolutionUtils {
                     RESOLUTION_720P, RESOLUTION_1080P, RESOLUTION_1_5K);
             writeValue(value);
         }
-        String[] modes = value.split(";");
+        String[] modes = value.split(";", -1);
         if (modes.length < BUCKET_COUNT) {
             String[] defaults = {
                     RESOLUTION_480P, RESOLUTION_540P, RESOLUTION_720P,
@@ -203,74 +218,122 @@ public final class ResolutionUtils {
         return value;
     }
 
-    protected void writePackage(String packageName, int mode) {
-        String value = getValue();
-        value = value.replace(packageName + ",", "");
-        String[] modes = value.split(";");
-
-        if (mode >= STATE_480P && mode < BUCKET_COUNT) {
-            modes[mode - 1] = modes[mode - 1] + packageName + ",";
+    private List<String> parseBucketPackages(String bucket, String prefix) {
+        List<String> packages = new ArrayList<>();
+        if (bucket == null || bucket.isEmpty()) {
+            return packages;
         }
-        writeValue(String.join(";", modes));
+        String content = bucket.startsWith(prefix) ? bucket.substring(prefix.length()) : bucket;
+        for (String pkg : content.split(",")) {
+            String trimmed = pkg.trim();
+            if (!trimmed.isEmpty()) {
+                packages.add(trimmed);
+            }
+        }
+        return packages;
+    }
+
+    protected void writePackage(String packageName, int mode) {
+        if (packageName == null || packageName.isEmpty()) {
+            return;
+        }
+        String[] modes = getValue().split(";", -1);
+        String[] updated = new String[BUCKET_COUNT];
+
+        for (int i = 0; i < BUCKET_COUNT; i++) {
+            String bucket = i < modes.length ? modes[i] : BUCKET_PREFIXES[i];
+            List<String> packages = parseBucketPackages(bucket, BUCKET_PREFIXES[i]);
+            packages.remove(packageName);
+            if (mode == i + 1) {
+                packages.add(packageName);
+            }
+            updated[i] = BUCKET_PREFIXES[i]
+                    + (packages.isEmpty() ? "" : String.join(",", packages) + ",");
+        }
+        writeValue(String.join(";", updated));
     }
 
     protected int getStateForPackage(String packageName) {
-        String[] modes = getValue().split(";");
+        if (packageName == null || packageName.isEmpty()) {
+            return STATE_DEFAULT;
+        }
+        String[] modes = getValue().split(";", -1);
         for (int i = 0; i < Math.min(modes.length, BUCKET_COUNT); i++) {
-            if (modes[i].contains(packageName + ",")) {
-                return i + 1; // bucket 0 → STATE_480P(1), bucket 1 → STATE_540P(2), etc.
+            if (parseBucketPackages(modes[i], BUCKET_PREFIXES[i]).contains(packageName)) {
+                return i + 1; // bucket 0 → STATE_480P(1), bucket 4 → STATE_1_5K(5)
             }
         }
         return STATE_DEFAULT;
     }
 
     protected void setResolution(String packageName) {
-        String[] modes = getValue().split(";");
         int globalState = getGlobalState();
-        int newState = globalState;
+        int pkgState = getStateForPackage(packageName);
+        int newState;
 
-        isAppInList = false;
-        for (int i = 0; i < Math.min(modes.length, BUCKET_COUNT); i++) {
-            if (modes[i].contains(packageName + ",")) {
-                newState = i + 1; // bucket index → state
-                isAppInList = true;
-                break;
-            }
+        if (pkgState != STATE_DEFAULT) {
+            newState = pkgState;
+            isAppInList = true;
+        } else {
+            newState = globalState;
+            isAppInList = false;
         }
 
         ResolutionConfig cfg = RESOLUTION_CONFIGS[newState];
         applyResolution(cfg, newState);
     }
 
-    // ----- Low-level application -----
-
     private void applyResolution(ResolutionConfig cfg, int newState) {
-        if (newState == mCurrentState) {
-            return;
-        }
-
-        try {
-            IWindowManager wm = WindowManagerGlobal.getWindowManagerService();
-            if (newState != STATE_DEFAULT) {
-                if (mCurrentState == STATE_DEFAULT) {
-                    mSavedUserDensity = wm.getBaseDisplayDensity(Display.DEFAULT_DISPLAY);
-                }
-                wm.setForcedDisplaySize(Display.DEFAULT_DISPLAY, cfg.width, cfg.height);
-                wm.setForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, cfg.density, UserHandle.USER_CURRENT);
-            } else {
-                wm.clearForcedDisplaySize(Display.DEFAULT_DISPLAY);
-                wm.clearForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, UserHandle.USER_CURRENT);
-                mSavedUserDensity = -1;
+        synchronized (ResolutionUtils.class) {
+            if (newState == sCurrentState || cfg == null) {
+                return;
             }
-            mCurrentState = newState;
-        } catch (RemoteException e) {
-            // Swallow to avoid crashes
+
+            try {
+                IWindowManager wm = WindowManagerGlobal.getWindowManagerService();
+                if (newState != STATE_DEFAULT) {
+                    if (sCurrentState == STATE_DEFAULT && newState == STATE_1080P) {
+                        int baseDensity = wm.getBaseDisplayDensity(Display.DEFAULT_DISPLAY);
+                        if (baseDensity == cfg.density) {
+                            sCurrentState = newState;
+                            return;
+                        }
+                    }
+                    if (sCurrentState == STATE_DEFAULT) {
+                        sSavedUserDensity = wm.getBaseDisplayDensity(Display.DEFAULT_DISPLAY);
+                        mSharedPrefs.edit()
+                                .putInt(RESOLUTION_SAVED_USER_DENSITY, sSavedUserDensity)
+                                .apply();
+                    }
+                    wm.setForcedDisplaySize(Display.DEFAULT_DISPLAY, cfg.width, cfg.height);
+                    wm.setForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, cfg.density, UserHandle.USER_CURRENT);
+                } else {
+                    if (sCurrentState == STATE_1080P && sSavedUserDensity <= 0
+                            && getCurrentActualState() == STATE_DEFAULT) {
+                        sCurrentState = STATE_DEFAULT;
+                        return;
+                    }
+                    wm.clearForcedDisplaySize(Display.DEFAULT_DISPLAY);
+                    if (sSavedUserDensity > 0 && sSavedUserDensity != mInitialDensity) {
+                        wm.setForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, sSavedUserDensity, UserHandle.USER_CURRENT);
+                    } else {
+                        wm.clearForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, UserHandle.USER_CURRENT);
+                    }
+                    sSavedUserDensity = -1;
+                    mSharedPrefs.edit().remove(RESOLUTION_SAVED_USER_DENSITY).apply();
+                }
+                sCurrentState = newState;
+            } catch (RemoteException ignored) {
+            }
         }
     }
 
     public int getCurrentActualState() {
         DisplayManager dm = mContext.getSystemService(DisplayManager.class);
-        Display display = dm.getDisplay(Display.DEFAULT_DISPLAY);
+        Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        if (display == null) {
+            return STATE_DEFAULT;
+        }
         Point realSize = new Point();
         display.getRealSize(realSize);
 

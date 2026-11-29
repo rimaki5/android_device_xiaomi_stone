@@ -29,14 +29,18 @@ import androidx.preference.PreferenceManager;
 import org.lineageos.settings.R;
 import org.lineageos.settings.dirac.DiracUtils;
 import org.lineageos.settings.display.DcDimmingUtils;
+import org.lineageos.settings.display.DisplayColorUtils;
 import org.lineageos.settings.fps.FPSInfoService;
 import org.lineageos.settings.hbm.HBMUtils;
 import org.lineageos.settings.kcal.KcalController;
 import org.lineageos.settings.kcal.KcalService;
+import org.lineageos.settings.kernelmanager.KernelTuningUtils;
 import org.lineageos.settings.preferences.DT2WSwitchPreference;
 import org.lineageos.settings.refreshrate.RefreshUtils;
 import org.lineageos.settings.resolution.ResolutionUtils;
 import org.lineageos.settings.thermal.ThermalUtils;
+import org.lineageos.settings.touch.TouchFeatureUtils;
+import org.lineageos.settings.utils.FeatureAvailability;
 import org.lineageos.settings.utils.FileUtils;
 
 public class BootCompletedReceiver extends BroadcastReceiver implements KcalController {
@@ -45,10 +49,12 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
 
     @Override
     public void onReceive(final Context context, Intent intent) {
+        if (intent == null || !Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(intent.getAction())) {
+            return;
+        }
         if (DEBUG)
             Log.d(TAG, "Received boot completed intent");
 
-        // KCAL
         if (Settings.Secure.getInt(context.getContentResolver(), PREF_SETONBOOT, 0) == 1) {
             String kcalRed = context.getString(R.string.config_kcalRedSysNode);
             String kcalGreen = context.getString(R.string.config_kcalGreenSysNode);
@@ -78,48 +84,53 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
 
         // KCAL watchdog — restores KCAL on display mode switch (resolution change, etc.)
         // Screen on/off restore handled by kernel
-        KcalService.startService(context);
+        if (FileUtils.fileExists(context.getString(R.string.config_kcalRedSysNode))) {
+            KcalService.startService(context);
+        }
 
-        // Dirac
         try {
-            DiracUtils.getInstance(context);
+            DiracUtils.getInstance(context).restoreOnBoot(context);
         } catch (Exception e) {
             Log.d(TAG, "Dirac is not present in system");
         }
 
-        // Thermal Profiles
-        ThermalUtils.startService(context);
-
-        // Per-App-RR
+        if (FeatureAvailability.INSTANCE.isAvailable(context, FeatureAvailability.Feature.THERMAL)) {
+            ThermalUtils.startService(context);
+        }
         RefreshUtils.startService(context);
-
-        // Per-App-Resolution
         ResolutionUtils.startService(context);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 
-        // DC Dimming
-        boolean dcDimmingEnabled = prefs.getBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, false);
-        FileUtils.writeLine(DcDimmingUtils.DC_DIMMING_NODE, dcDimmingEnabled ? "1" : "0");
+        if (FileUtils.fileExists(DcDimmingUtils.DC_DIMMING_NODE)) {
+            boolean dcDimmingEnabled = prefs.getBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, false);
+            FileUtils.writeLine(DcDimmingUtils.DC_DIMMING_NODE, dcDimmingEnabled ? "1" : "0");
+        }
 
-        // Auto HBM
+        // Kernel resets HBM on reboot; clear pref without touching HBM sysfs.
+        prefs.edit().putBoolean(HBMUtils.KEY_HBM, false).apply();
+
         HBMUtils.enableService(context);
 
-        // FPS Info
         if (prefs.getBoolean("fps_info", false)) {
             context.startService(new Intent(context, FPSInfoService.class));
         }
 
-        // Charging Control
         org.lineageos.settings.charging.ChargingUtils.checkService(context);
 
-        // Double Tap To Wake
-        int dt2w = Settings.Secure.getInt(context.getContentResolver(),
-                Settings.Secure.DOUBLE_TAP_TO_WAKE, -1);
-        if (dt2w == -1) {
-            dt2w = Settings.Secure.getInt(context.getContentResolver(),
-                    DT2WSwitchPreference.SETTING_OPLUS_GESTURE, 0);
+        String touchPollingNode = context.getString(R.string.config_touchPollingSysNode);
+        if (FileUtils.isFileWritable(touchPollingNode)) {
+            boolean htsrEnabled = prefs.getBoolean("high_touch_polling", false);
+            FileUtils.writeLine(touchPollingNode, htsrEnabled ? "1" : "0");
         }
-        DT2WSwitchPreference.writeToSysfs(dt2w == 1);
+
+        int dt2w = Settings.Secure.getInt(context.getContentResolver(),
+                DT2WSwitchPreference.getSettingKey(), 0);
+        DT2WSwitchPreference.writeToSysfs(context, dt2w == 1);
+        DT2WSwitchPreference.registerObserver(context);
+
+        TouchFeatureUtils.restoreOnBoot(context);
+        DisplayColorUtils.restoreOnBoot(context);
+        KernelTuningUtils.restoreOnBoot(context);
     }
 }
