@@ -60,6 +60,9 @@
     <ctl name="SLIMBUS_7_RX Audio Mixer MultiMedia16" value="0"/>
     <ctl name="MultiMedia5 Mixer AFE_PCM_TX" value="0"/>
     <ctl name="MultiMedia5 Mixer TX_CDC_DMA_TX_3" value="0"/>
+    <ctl name="MultiMedia2 Mixer TX_CDC_DMA_TX_3" value="0"/>
+    <ctl name="MultiMedia2 Mixer TX_CDC_DMA_TX_4" value="0"/>
+    <ctl name="MultiMedia2 Mixer SLIM_7_TX" value="0"/>
     <ctl name="MultiMedia1 Mixer TX_CDC_DMA_TX_3" value="0"/>
     <ctl name="MultiMedia1 Mixer TX_CDC_DMA_TX_4" value="0"/>
     <ctl name="MultiMedia1 Mixer SLIM_7_TX" value="0"/>
@@ -1423,13 +1426,13 @@
         <path name="compress-offload-playback9"/>
     </path>
     <path name="audio-record">
-        <ctl name="MultiMedia1 Mixer TX_CDC_DMA_TX_3" value="1"/>
+        <ctl name="MultiMedia2 Mixer TX_CDC_DMA_TX_3" value="1"/>
     </path>
     <path name="audio-record usb-headset-mic">
-        <ctl name="MultiMedia1 Mixer USB_AUDIO_TX" value="1"/>
+        <ctl name="MultiMedia2 Mixer USB_AUDIO_TX" value="1"/>
     </path>
     <path name="audio-record bt-sco">
-        <ctl name="MultiMedia1 Mixer SLIM_7_TX" value="1"/>
+        <ctl name="MultiMedia2 Mixer SLIM_7_TX" value="1"/>
     </path>
     <path name="audio-record bt-sco-wb">
         <path name="audio-record bt-sco"/>
@@ -1438,7 +1441,7 @@
         <path name="audio-record bt-sco"/>
     </path>
     <path name="audio-record headset-mic">
-        <ctl name="MultiMedia1 Mixer TX_CDC_DMA_TX_4" value="1"/>
+        <ctl name="MultiMedia2 Mixer TX_CDC_DMA_TX_4" value="1"/>
     </path>
     <path name="audio-record-compress">
         <ctl name="MultiMedia8 Mixer TX_CDC_DMA_TX_3" value="1"/>
