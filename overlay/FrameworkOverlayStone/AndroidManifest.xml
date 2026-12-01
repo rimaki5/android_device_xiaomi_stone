@@ -4,8 +4,14 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.android.overlay.stone">
-    <overlay android:targetPackage="android"
-             android:isStatic="true"
-             android:priority="999" />
+    package="com.android.overlay.stone">
+
+    <application
+        android:hasCode="false"
+        android:label="FrameworkOverlayStone" />
+
+    <overlay
+            android:targetPackage="android"
+            android:isStatic="true"
+            android:priority="999" />
 </manifest>

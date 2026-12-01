@@ -4,11 +4,17 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.android.wifi.resources.overlay.moonstone">
-    <overlay android:targetPackage="com.android.wifi.resources"
-             android:targetName="WifiCustomization"
-             android:isStatic="true"
-             android:priority="900"
-             android:requiredSystemPropertyName="ro.product.marketname"
-             android:requiredSystemPropertyValue="POCO X5 5G" />
+    package="com.android.wifi.resources.overlay.moonstone">
+
+    <application
+        android:hasCode="false"
+        android:label="WifiOverlayMoonstone" />
+
+    <overlay
+            android:targetPackage="com.android.wifi.resources"
+            android:targetName="WifiCustomization"
+            android:isStatic="true"
+            android:priority="1000"
+            android:requiredSystemPropertyName="ro.product.marketname"
+            android:requiredSystemPropertyValue="POCO X5 5G" />
 </manifest>

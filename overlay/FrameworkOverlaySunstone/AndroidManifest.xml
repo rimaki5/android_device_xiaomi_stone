@@ -4,9 +4,16 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.android.overlay.sunstone">
-    <overlay android:targetPackage="android"
-             android:isStatic="true"
-             android:requiredSystemPropertyName="ro.product.board"
-             android:requiredSystemPropertyValue="sunstone" />
+    package="com.android.overlay.sunstone">
+
+    <application
+        android:hasCode="false"
+        android:label="FrameworkOverlaySunstone" />
+
+    <overlay
+            android:targetPackage="android"
+            android:isStatic="true"
+            android:priority="1000"
+            android:requiredSystemPropertyName="ro.product.board"
+            android:requiredSystemPropertyValue="sunstone" />
 </manifest>

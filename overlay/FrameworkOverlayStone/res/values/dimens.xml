@@ -16,26 +16,6 @@
     <!-- Default radius of the software rounded corners. -->
     <dimen name="rounded_corner_radius">102px</dimen>
 
-    <!-- Radius of the software rounded corners at the top of the display in its natural
-        orientation. If zero, the value of rounded_corner_radius is used. -->
-    <dimen name="rounded_corner_radius_top">102px</dimen>
-
-    <!-- Radius of the software rounded corners at the bottom of the display in its natural
-        orientation. If zero, the value of rounded_corner_radius is used. -->
-    <dimen name="rounded_corner_radius_bottom">102px</dimen>
-
     <!-- Default paddings for content around the corners. -->
     <dimen name="rounded_corner_content_padding">47px</dimen>
-
-    <!-- Rounded corner radius for video subtitles. -->
-    <dimen name="subtitle_corner_radius">28dp</dimen>
-
-    <!-- Magnifier dimensions -->
-    <dimen name="default_magnifier_corner_radius">28dp</dimen>
-
-    <!-- Border corner radius of the tooltip window. -->
-    <dimen name="tooltip_corner_radius">28dp</dimen>
-
-    <!-- Default dialog corner radius -->
-    <dimen name="dialog_corner_radius">28dp</dimen>
 </resources>

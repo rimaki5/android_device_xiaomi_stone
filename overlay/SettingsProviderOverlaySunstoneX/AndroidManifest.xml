@@ -4,10 +4,16 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.android.settingsproviders.overlay.sunstone_x">
-    <overlay android:targetPackage="com.android.providers.settings"
-             android:isStatic="true"
-             android:priority="900"
-             android:requiredSystemPropertyName="ro.product.marketname"
-             android:requiredSystemPropertyValue="Redmi Note 12R Pro" />
+    package="com.android.settingsproviders.overlay.sunstone_x">
+
+    <application
+        android:hasCode="false"
+        android:label="SettingsProviderOverlaySunstoneX" />
+
+    <overlay
+            android:targetPackage="com.android.providers.settings"
+            android:isStatic="true"
+            android:priority="1000"
+            android:requiredSystemPropertyName="ro.product.marketname"
+            android:requiredSystemPropertyValue="Redmi Note 12R Pro" />
 </manifest>

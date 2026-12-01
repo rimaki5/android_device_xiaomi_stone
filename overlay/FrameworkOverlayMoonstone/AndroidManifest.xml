@@ -4,9 +4,16 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.android.overlay.moonstone">
-    <overlay android:targetPackage="android"
-             android:isStatic="true"
-             android:requiredSystemPropertyName="ro.product.board"
-             android:requiredSystemPropertyValue="moonstone" />
+    package="com.android.overlay.moonstone">
+
+    <application
+        android:hasCode="false"
+        android:label="FrameworkOverlayMoonstone" />
+
+    <overlay
+            android:targetPackage="android"
+            android:isStatic="true"
+            android:priority="1000"
+            android:requiredSystemPropertyName="ro.product.board"
+            android:requiredSystemPropertyValue="moonstone" />
 </manifest>

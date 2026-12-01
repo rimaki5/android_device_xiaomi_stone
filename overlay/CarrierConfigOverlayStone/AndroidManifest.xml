@@ -4,7 +4,14 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.android.carrierconfig.overlay.stone">
-    <overlay android:targetPackage="com.android.carrierconfig"
-             android:isStatic="true" />
+    package="com.android.carrierconfig.overlay.stone">
+
+    <application
+        android:hasCode="false"
+        android:label="CarrierConfigOverlayStone" />
+
+    <overlay
+            android:targetPackage="com.android.carrierconfig"
+            android:isStatic="true"
+            android:priority="999" />
 </manifest>
