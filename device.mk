@@ -307,6 +307,7 @@ PRODUCT_PACKAGES += \
     SettingsProviderOverlayStone \
     SettingsProviderOverlaySunstone \
     SettingsProviderOverlaySunstoneX \
+    SimpleDeviceConfigOverlayStone \
     SystemUIOverlayStone \
     TelephonyOverlayStone \
     WifiOverlayMoonstone \
