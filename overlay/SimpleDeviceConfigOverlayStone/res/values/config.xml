@@ -7,5 +7,9 @@
     <string-array name="configs_device">
         <!-- Don't pin camera app to save memory -->
         <item>runtime_native_boot/pin_camera=false</item>
+
+        <!-- Nearby -->
+        <item>nearby/nearby_enable_presence_broadcast_legacy=false</item>
+        <item>nearby/nearby_support_test_app=false</item>
     </string-array>
 </resources>
