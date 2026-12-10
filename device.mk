@@ -66,7 +66,7 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/$(AUDIO_SKU_DIR)/bluetooth_audio_policy_configuration_7_0.xml \
     frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/$(AUDIO_SKU_DIR)/default_volume_tables.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/$(AUDIO_SKU_DIR)/r_submix_audio_policy_configuration.xml \
-    frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/$(AUDIO_SKU_DIR)/usb_audio_policy_configuration.xml \
+    frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/$(AUDIO_SKU_DIR)/usb_audio_policy_configuration.xml
 
 $(call soong_config_set,android_hardware_audio,run_64bit,true)
 
@@ -110,6 +110,10 @@ PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
 PRODUCT_PACKAGES += \
     XiaomiParts
 
+# Dex2oat optimization
+USE_DEX2OAT_DEBUG := false
+WITH_DEXPREOPT_DEBUG_INFO := false
+
 # Display
 PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.composer-service
@@ -152,18 +156,14 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.drm@1.3.vendor
 
-# Dex2oat optimization
-USE_DEX2OAT_DEBUG := false
-WITH_DEXPREOPT_DEBUG_INFO := false
-
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
 # Filesystem
 PRODUCT_PACKAGES += \
     e2fsck_ramdisk \
-    tune2fs_ramdisk \
-    resize2fs_ramdisk
+    resize2fs_ramdisk \
+    tune2fs_ramdisk
 
 # Fingerprint
 PRODUCT_PACKAGES += \
@@ -262,6 +262,7 @@ PRODUCT_PACKAGES += \
     media_codecs_performance_blair_lite.xml \
     media_profiles_blair.xml \
     media_profiles_blair_lite.xml \
+    vendor.qti.media.c2@1.0-service \
     video_system_specs.json \
     video_system_specs_blair.json \
     video_system_specs_blair_lite.json
@@ -303,15 +304,15 @@ PRODUCT_PACKAGES += \
     NfcOverlayStone \
     SettingsOverlayStone \
     SettingsProviderOverlayMoonstone \
+    SettingsProviderOverlayStone \
     SettingsProviderOverlaySunstone \
     SettingsProviderOverlaySunstoneX \
-    SettingsProviderOverlayStone \
     SystemUIOverlayStone \
     TelephonyOverlayStone \
     WifiOverlayMoonstone \
+    WifiOverlayStone \
     WifiOverlaySunstone \
-    WifiOverlaySunstoneX \
-    WifiOverlayStone
+    WifiOverlaySunstoneX
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/overlay/partition_order.xml:$(TARGET_COPY_OUT_PRODUCT)/overlay/partition_order.xml
@@ -416,7 +417,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
 PRODUCT_COPY_FILES += \
-    system/core/libprocessgroup/profiles/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
+    system/core/libprocessgroup/profiles/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json
 
 # Protobuf
 PRODUCT_PACKAGES += \
@@ -435,6 +436,7 @@ PRODUCT_PACKAGES += \
 
 # RIL
 PRODUCT_PACKAGES += \
+    android.hardware.radio-service.compat \
     librmnetctl
 
 PRODUCT_PACKAGES += \
@@ -474,16 +476,12 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.default:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.default \
     $(LOCAL_PATH)/rootdir/etc/fstab.default:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.default
 
-# RIL
-PRODUCT_PACKAGES += \
-    android.hardware.radio-service.compat
-
 # Sensors
 PRODUCT_PACKAGES += \
     android.frameworks.sensorservice@1.0.vendor \
     android.hardware.sensors-service.xiaomi-multihal \
-    sensors.dynamic_sensor_hal \
-    libsensorndkbridge
+    libsensorndkbridge \
+    sensors.dynamic_sensor_hal
 
 # Sensors Conf
 PRODUCT_COPY_FILES += \
