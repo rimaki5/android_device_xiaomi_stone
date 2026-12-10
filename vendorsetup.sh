@@ -5,8 +5,8 @@ smart_clone() {
         if [ -n "$branch" ]; then git clone "$url" -b "$branch" "$path"; else git clone "$url" "$path"; fi
     fi
 }
-smart_clone https://github.com/swiitch-OFF-Lab/hardware_dolby hardware/dolby sony-A17
+smart_clone https://github.com/rimaki5/hardware_dolby hardware/dolby sony-A17
 smart_clone https://github.com/LineageOS/android_hardware_xiaomi hardware/xiaomi lineage-24.0
-smart_clone https://github.com/Fucking-Projekt/kernel_batu kernel/xiaomi/stone meme
-smart_clone https://github.com/Fucking-Projekt/vendor_batu vendor/xiaomi/stone lineage-24.0-64_32
-smart_clone https://github.com/Fucking-Projekt/packages_apps_DolbyUI packages/apps/DolbyUI
+smart_clone https://github.com/rimaki5/android_kernel_xiaomi_stone kernel/xiaomi/stone meme
+smart_clone https://github.com/rimaki5/android_vendor_xiaomi_stone vendor/xiaomi/stone lineage-24.0-64
+smart_clone https://github.com/rimaki5/packages_apps_DolbyUI packages/apps/DolbyUI
