@@ -12,5 +12,14 @@ audio.sys.offload.pstimeout.secs=3
 audio.sys.routing.latency=0
 av.offload.enable=true
 
+# Bluetooth
+bluetooth.profile.battery.enabled=true
+bluetooth.profile.leaudio.enabled=true
+bluetooth.profile.volume.control.enabled=true
+ro.bluetooth.powerstats.disable=true
+
 # eBPF
 ro.bpf.kver_override=5.10.239
+
+# NFC
+ro.nfc.port=I2C

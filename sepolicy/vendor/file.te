@@ -10,3 +10,5 @@ type ntsync_device, dev_type;
 type vendor_sysfs_block_io, fs_type, sysfs_type;
 type vendor_proc_vm, fs_type, proc_type;
 type vendor_sysfs_wireguard, fs_type, sysfs_type;
+type vendor_proc_last_kmsg, fs_type, proc_type;
+type vendor_sysfs_bootinfo, fs_type, sysfs_type;

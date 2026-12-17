@@ -1,0 +1,1 @@
+dontaudit hal_vibrator_default system_prop:file read;
