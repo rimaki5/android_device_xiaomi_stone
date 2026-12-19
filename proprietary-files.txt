@@ -1287,7 +1287,7 @@ vendor/bin/mi_thermald
 vendor/lib64/libthermalclient.so
 
 # Thermal configs
-vendor/etc/thermal-arvr.conf
+vendor/etc/thermal-arvr.conf|259f4878f1746bc38de7d43e58ba5b5dec725528
 vendor/etc/thermal-camera.conf
 vendor/etc/thermal-chg-only.conf
 vendor/etc/thermal-class0.conf
