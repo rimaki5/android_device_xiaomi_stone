@@ -47,6 +47,7 @@ import org.lineageos.settings.utils.FileUtils;
 public class BootCompletedReceiver extends BroadcastReceiver implements KcalController {
     private static final boolean DEBUG = false;
     private static final String TAG = "XiaomiParts";
+    private static final String PREF_DT2W_INITIALIZED = "dt2w_initialized";
 
     @Override
     public void onReceive(final Context context, Intent intent) {
@@ -125,9 +126,14 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
             FileUtils.writeLine(touchPollingNode, htsrEnabled ? "1" : "0");
         }
 
-        int dt2w = Settings.Secure.getInt(context.getContentResolver(),
-                DT2WSwitchPreference.getSettingKey(), 0);
-        DT2WSwitchPreference.writeToSysfs(context, dt2w == 1);
+        if (!prefs.getBoolean(PREF_DT2W_INITIALIZED, false)) {
+            DT2WSwitchPreference.writeToSysfs(context, false);
+            DT2WSwitchPreference.syncSettings(context, false);
+            prefs.edit().putBoolean(PREF_DT2W_INITIALIZED, true).apply();
+        } else {
+            int dt2w = DT2WSwitchPreference.readSetting(context, 0);
+            DT2WSwitchPreference.writeToSysfs(context, dt2w == 1);
+        }
         DT2WSwitchPreference.registerObserver(context);
 
         TouchFeatureUtils.restoreOnBoot(context);

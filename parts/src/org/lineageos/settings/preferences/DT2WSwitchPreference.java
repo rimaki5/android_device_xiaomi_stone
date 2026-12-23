@@ -45,6 +45,8 @@ public class DT2WSwitchPreference extends SwitchPreference {
             "/sys/devices/platform/soc/4c88000.i2c/i2c-2/2-0038/fts_gesture_mode";
     public static final String SETTING_OPLUS_GESTURE =
             "oplus_customize_gesture_double_touch";
+    public static final String SETTING_HYPEROS_GESTURE =
+            "gesture_wakeup";
     private static volatile boolean sObserverRegistered = false;
 
     public DT2WSwitchPreference(Context context, AttributeSet attrs, int defStyle) {
@@ -133,12 +135,40 @@ public class DT2WSwitchPreference extends SwitchPreference {
     }
 
     public static String getSettingKey() {
-        return RomUtils.isOplusRom() ? SETTING_OPLUS_GESTURE : Settings.Secure.DOUBLE_TAP_TO_WAKE;
+        if (RomUtils.isOplusRom()) {
+            return SETTING_OPLUS_GESTURE;
+        }
+        if (RomUtils.isHyperOsRom()) {
+            return SETTING_HYPEROS_GESTURE;
+        }
+        return Settings.Secure.DOUBLE_TAP_TO_WAKE;
+    }
+
+    private static boolean usesSystemSettings() {
+        return RomUtils.isHyperOsRom();
+    }
+
+    public static Uri getSettingUri() {
+        String key = getSettingKey();
+        return usesSystemSettings()
+                ? Settings.System.getUriFor(key)
+                : Settings.Secure.getUriFor(key);
+    }
+
+    public static int readSetting(Context context, int defaultValue) {
+        String key = getSettingKey();
+        return usesSystemSettings()
+                ? Settings.System.getInt(context.getContentResolver(), key, defaultValue)
+                : Settings.Secure.getInt(context.getContentResolver(), key, defaultValue);
     }
 
     public static void syncSettings(Context context, boolean enabled) {
         int intValue = enabled ? 1 : 0;
-        Settings.Secure.putInt(context.getContentResolver(), getSettingKey(), intValue);
+        if (usesSystemSettings()) {
+            Settings.System.putInt(context.getContentResolver(), getSettingKey(), intValue);
+        } else {
+            Settings.Secure.putInt(context.getContentResolver(), getSettingKey(), intValue);
+        }
     }
 
     public static synchronized void registerObserver(Context context) {
@@ -149,15 +179,14 @@ public class DT2WSwitchPreference extends SwitchPreference {
         if (!isSupported(appContext)) {
             return;
         }
-        final String key = getSettingKey();
-        final Uri uri = Settings.Secure.getUriFor(key);
+        final Uri uri = getSettingUri();
         if (uri == null) {
             return;
         }
         ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
             @Override
             public void onChange(boolean selfChange) {
-                int val = Settings.Secure.getInt(appContext.getContentResolver(), key, -1);
+                int val = readSetting(appContext, -1);
                 if (val == -1) {
                     return;
                 }
@@ -177,8 +206,7 @@ public class DT2WSwitchPreference extends SwitchPreference {
     }
 
     public void updateState() {
-        int value = Settings.Secure.getInt(getContext().getContentResolver(),
-                getSettingKey(), -1);
+        int value = readSetting(getContext(), -1);
 
         boolean enabled;
         if (value != -1) {

@@ -22,6 +22,8 @@ public final class RomUtils {
 
     private static final String PROP_OPLUS = "ro.oplus.version.my_manifest";
     private static final String PROP_MIUI = "ro.miui.ui.version.name";
+    private static final String PROP_HYPEROS_NAME = "ro.mi.os.version.name";
+    private static final String PROP_HYPEROS_INC = "ro.mi.os.version.incremental";
 
     private RomUtils() {
     }
@@ -30,8 +32,15 @@ public final class RomUtils {
         return !SystemProperties.get(PROP_OPLUS, "").isEmpty();
     }
 
+    public static boolean isHyperOsRom() {
+        return !isOplusRom()
+                && (!SystemProperties.get(PROP_HYPEROS_NAME, "").isEmpty()
+                        || !SystemProperties.get(PROP_HYPEROS_INC, "").isEmpty());
+    }
+
     public static boolean isMiuiRom() {
-        return !isOplusRom() && !SystemProperties.get(PROP_MIUI, "").isEmpty();
+        return !isOplusRom()
+                && (isHyperOsRom() || !SystemProperties.get(PROP_MIUI, "").isEmpty());
     }
 
     public static boolean isAospRom() {

@@ -30,7 +30,7 @@
 
     <application
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/device_settings_app_name"
+        android:label="@string/about_app_title"
         android:persistent="true"
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true"
@@ -52,7 +52,7 @@
 
         <activity-alias
             android:name=".Settings"
-            android:label="@string/device_settings_app_name"
+            android:label="@string/about_app_title"
             android:taskAffinity="org.lineageos.settings.root"
             android:exported="true"
             android:targetActivity=".kamisstuff.KamisStuffActivity">

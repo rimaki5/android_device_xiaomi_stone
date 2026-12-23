@@ -22,7 +22,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
 import android.service.quicksettings.TileService
 import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
@@ -178,13 +177,9 @@ private fun KamisStuffScreen(
         if (avail.dt2w) {
             dt2wEnabled = withContext(Dispatchers.IO) {
                 DT2WSwitchPreference.registerObserver(context)
-                val secureVal = Settings.Secure.getInt(
-                    context.contentResolver,
-                    DT2WSwitchPreference.getSettingKey(),
-                    -1,
-                )
-                if (secureVal != -1) {
-                    val enabled = secureVal == 1
+                val settingVal = DT2WSwitchPreference.readSetting(context, -1)
+                if (settingVal != -1) {
+                    val enabled = settingVal == 1
                     if (DT2WSwitchPreference.readFromSysfs(context) != enabled) {
                         DT2WSwitchPreference.writeToSysfs(context, enabled)
                     }
