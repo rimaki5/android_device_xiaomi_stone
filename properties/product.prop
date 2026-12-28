@@ -19,7 +19,7 @@ bluetooth.profile.volume.control.enabled=true
 ro.bluetooth.powerstats.disable=true
 
 # eBPF
-ro.bpf.kver_override=5.10.239
+ro.bpf.kver_override=5.15.0
 
 # NFC
 ro.nfc.port=I2C
