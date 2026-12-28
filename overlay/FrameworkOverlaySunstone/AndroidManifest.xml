@@ -13,7 +13,7 @@
     <overlay
             android:targetPackage="android"
             android:isStatic="true"
-            android:priority="1000"
+            android:priority="1250"
             android:requiredSystemPropertyName="ro.product.board"
             android:requiredSystemPropertyValue="sunstone" />
 </manifest>

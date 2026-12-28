@@ -14,7 +14,7 @@
             android:targetPackage="com.android.wifi.resources"
             android:targetName="WifiCustomization"
             android:isStatic="true"
-            android:priority="1000"
+            android:priority="1250"
             android:requiredSystemPropertyName="ro.product.marketname"
             android:requiredSystemPropertyValue="Redmi Note 12R Pro" />
 </manifest>

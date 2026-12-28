@@ -13,7 +13,7 @@
     <overlay
             android:targetPackage="com.android.providers.settings"
             android:isStatic="true"
-            android:priority="1000"
+            android:priority="1250"
             android:requiredSystemPropertyName="ro.product.marketname"
             android:requiredSystemPropertyValue="Redmi Note 12R Pro" />
 </manifest>

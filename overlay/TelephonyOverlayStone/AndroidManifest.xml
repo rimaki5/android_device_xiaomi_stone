@@ -13,5 +13,5 @@
     <overlay
             android:targetPackage="com.android.phone"
             android:isStatic="true"
-            android:priority="999" />
+            android:priority="1200" />
 </manifest>
