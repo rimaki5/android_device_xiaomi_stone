@@ -35,10 +35,13 @@ Jika speaker tersumbat parah, jalankan fitur ini 2-5 kali sambil menggoyangkan p
     <string name="fastcharge_bypass_title">Bypass pengisian daya</string>
     <string name="fastcharge_bypass_summary">Beri daya perangkat langsung dari charger (mengurangi keausan baterai)</string>
     <string name="fastcharge_bypass_unavailable">Bypass pengisian daya tidak didukung di perangkat ini</string>
-    <string name="charging_control_title">Kontrol pengisian daya</string>
+    <string name="force_fast_charge_title">Paksa Pengisian Cepat</string>
+    <string name="force_fast_charge_summary">Lewati batas termal di bawah 48°C dan paksa deteksi PD/turbo</string>
+    <string name="charging_control_title">Pengisian daya</string>
+    <string name="charging_limit_switch_title">Aktifkan batas pengisian daya</string>
     <string name="charging_control_summary">Atur batas pengisian daya dan sesuaikan perilaku pengisian daya</string>
     <string name="charging_control_mode_title">Opsi pengisian daya</string>
-    <string name="charging_control_mode_limit_summary">Batasi pengisian daya hingga persentase tertentu</string>
+    <string name="charging_control_mode_limit_summary">Atur batas, bypass, dan paksa pengisian cepat</string>
     <string name="charging_control_limit_title">Batas pengisian daya</string>
     <string name="charging_control_limit_summary">Hentikan pengisian saat baterai mencapai target</string>
     <string name="useless_mode_title">Mode Tidak Berguna</string>
@@ -259,4 +262,5 @@ Jika speaker tersumbat parah, jalankan fitur ini 2-5 kali sambil menggoyangkan p
     <string name="search_settings_hint">Cari setelan</string>
     <string name="search_cancel">Batal</string>
     <string name="search_no_results">Tidak ada hasil</string>
+    <string name="charging_replug_disclaimer">Beberapa opsi mungkin memerlukan cabut-colok charger agar aktif sepenuhnya.</string>
 </resources>

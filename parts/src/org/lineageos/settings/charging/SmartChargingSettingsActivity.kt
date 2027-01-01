@@ -23,7 +23,10 @@ import android.service.quicksettings.TileService
 import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,14 +39,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.lineageos.settings.R
 import org.lineageos.settings.fastcharge.BypassChargeTileService
+import org.lineageos.settings.fastcharge.FastChargeUtils
 import org.lineageos.settings.ui.HyperCard
 import org.lineageos.settings.ui.HyperDivider
-import org.lineageos.settings.ui.HyperMainSwitchCard
 import org.lineageos.settings.ui.HyperMiuixTheme
 import org.lineageos.settings.ui.HyperScaffold
 import org.lineageos.settings.ui.HyperSliderPreference
 import org.lineageos.settings.ui.HyperSmallTitle
 import org.lineageos.settings.ui.HyperSwitchPreference
+import org.lineageos.settings.ui.HyperTheme
 
 class SmartChargingSettingsActivity : BaseHyperActivity() {
 
@@ -58,15 +62,18 @@ class SmartChargingSettingsActivity : BaseHyperActivity() {
                 val supported = remember { utils.isSupported }
                 val limitSupported = remember { utils.isLimitModeSupported }
                 val bypassSupported = remember { utils.isBypassModeSupported }
+                val forceFastChargeSupported = remember { FastChargeUtils.isForceFastChargeSupported() }
 
                 var enabled by remember { mutableStateOf(utils.isEnabled) }
                 var limit by remember { mutableIntStateOf(utils.chargingLimit) }
                 var bypass by remember { mutableStateOf(utils.isBypassChargingEnabled) }
+                var forceFastCharge by remember { mutableStateOf(FastChargeUtils.isForceFastChargeEnabled(context)) }
 
                 LaunchedEffect(resumeTick) {
                     enabled = utils.isEnabled
                     limit = utils.chargingLimit
                     bypass = utils.isBypassChargingEnabled
+                    forceFastCharge = FastChargeUtils.isForceFastChargeEnabled(context)
                 }
 
                 HyperScaffold(
@@ -74,23 +81,19 @@ class SmartChargingSettingsActivity : BaseHyperActivity() {
                     subtitle = stringResource(R.string.charging_control_summary),
                     onBack = { finish() },
                 ) {
-                    item(key = "charging_main") {
-                        HyperMainSwitchCard(
-                            title = stringResource(R.string.charging_control_title),
-                            checked = enabled,
-                            enabled = supported,
-                            onCheckedChange = { checked ->
-                                enabled = checked
-                                utils.isEnabled = checked
-                                ChargingUtils.checkService(context)
-                            },
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                    }
-
-                    item(key = "charging_options") {
-                        HyperSmallTitle(stringResource(R.string.charging_control_mode_title))
+                    item(key = "charging_limit_control") {
                         HyperCard {
+                            HyperSwitchPreference(
+                                title = stringResource(R.string.charging_limit_switch_title),
+                                checked = enabled,
+                                enabled = supported,
+                                onCheckedChange = { checked ->
+                                    enabled = checked
+                                    utils.isEnabled = checked
+                                    ChargingUtils.checkService(context)
+                                },
+                            )
+                            HyperDivider()
                             HyperSliderPreference(
                                 title = stringResource(R.string.charging_control_limit_title),
                                 summary = stringResource(R.string.charging_control_limit_summary),
@@ -109,7 +112,13 @@ class SmartChargingSettingsActivity : BaseHyperActivity() {
                                     context.startService(intent)
                                 },
                             )
-                            HyperDivider()
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                    }
+
+                    item(key = "charging_options") {
+                        HyperSmallTitle(stringResource(R.string.charging_control_mode_title))
+                        HyperCard {
                             HyperSwitchPreference(
                                 title = stringResource(R.string.fastcharge_bypass_title),
                                 summary = if (bypassSupported) {
@@ -129,7 +138,31 @@ class SmartChargingSettingsActivity : BaseHyperActivity() {
                                     )
                                 },
                             )
+                            if (forceFastChargeSupported) {
+                                HyperDivider()
+                                HyperSwitchPreference(
+                                    title = stringResource(R.string.force_fast_charge_title),
+                                    summary = stringResource(R.string.force_fast_charge_summary),
+                                    checked = forceFastCharge,
+                                    enabled = true,
+                                    onCheckedChange = { newEnabled ->
+                                        forceFastCharge = newEnabled
+                                        FastChargeUtils.setForceFastChargeEnabled(context, newEnabled)
+                                    },
+                                )
+                            }
                         }
+                    }
+
+                    item(key = "charging_disclaimer") {
+                        Text(
+                            text = stringResource(R.string.charging_replug_disclaimer),
+                            style = HyperTheme.typography.itemSummary,
+                            color = HyperTheme.colors.onSurfaceSummary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 12.dp),
+                        )
                     }
                 }
             }

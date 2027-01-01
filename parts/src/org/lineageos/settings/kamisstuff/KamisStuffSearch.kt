@@ -334,7 +334,7 @@ fun buildSearchCatalog(
                 title = context.getString(R.string.charging_control_title),
                 summary = context.getString(R.string.charging_control_mode_limit_summary),
                 category = systemCat,
-                keywords = listOf("charging", "battery", "limit", "smart", "charge", "power"),
+                keywords = listOf("charging", "battery", "limit", "smart", "charge", "power", "fast", "turbo", "bypass"),
                 action = SearchAction.OpenActivity(SmartChargingSettingsActivity::class.java),
             ),
         )

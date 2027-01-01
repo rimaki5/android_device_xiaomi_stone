@@ -36,6 +36,8 @@
     <string name="fastcharge_bypass_title">Обходная зарядка (Bypass)</string>
     <string name="fastcharge_bypass_summary">Питание устройства напрямую от зарядного устройства (снижает износ аккумулятора)</string>
     <string name="fastcharge_bypass_unavailable">Обходная зарядка не поддерживается на этом устройстве</string>
+    <string name="force_fast_charge_title">Принудительная быстрая зарядка</string>
+    <string name="force_fast_charge_summary">Обход температурного лимита ниже 48°C и принудительное определение PD/turbo</string>
     <string name="useless_mode_title">Бесполезный режим</string>
     <string name="useless_mode_summary">Включите это совершенно без причины</string>
     <string name="useless_mode_enabled_summary">Бесполезный режим ВКЛЮЧЕН — ждите случайных вибраций и мерцания!</string>
@@ -107,10 +109,11 @@
     <string name="presets_dialog_title">Выберите пресет</string>
     <string name="kcal_reset">Сброс</string>
     <string name="sysfs_node_unavailable">Не поддерживается на этом устройстве</string>
-    <string name="charging_control_title">Управление зарядкой</string>
+    <string name="charging_control_title">Зарядка</string>
+    <string name="charging_limit_switch_title">Включить лимит зарядки</string>
     <string name="charging_control_summary">Установите лимит зарядки и настройте поведение зарядки</string>
     <string name="charging_control_mode_title">Параметры зарядки</string>
-    <string name="charging_control_mode_limit_summary">Ограничить зарядку до определённого процента</string>
+    <string name="charging_control_mode_limit_summary">Управление лимитом зарядки, обходом и быстрой зарядкой</string>
     <string name="charging_control_limit_title">Лимит зарядки</string>
     <string name="charging_control_limit_summary">Остановить зарядку при достижении цели</string>
     <string name="refresh_tile_title">Частота обновления</string>
@@ -262,4 +265,5 @@
     <string name="search_settings_hint">Поиск настроек</string>
     <string name="search_cancel">Отмена</string>
     <string name="search_no_results">Ничего не найдено</string>
+    <string name="charging_replug_disclaimer">Для применения некоторых параметров может потребоваться переподключить зарядное устройство.</string>
 </resources>

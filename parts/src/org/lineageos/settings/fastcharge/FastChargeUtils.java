@@ -19,9 +19,15 @@ package org.lineageos.settings.fastcharge;
 
 import android.content.Context;
 
+import androidx.preference.PreferenceManager;
+
 import org.lineageos.settings.charging.ChargingUtils;
+import org.lineageos.settings.utils.FileUtils;
 
 public class FastChargeUtils {
+
+    public static final String FORCE_FAST_CHARGE_NODE = "/sys/kernel/fast_charge/force_fast_charge";
+    public static final String PREF_FORCE_FAST_CHARGE = "force_fast_charge";
 
     private final ChargingUtils mChargingUtils;
 
@@ -40,5 +46,22 @@ public class FastChargeUtils {
 
     public boolean isBypassChargeSupported() {
         return mChargingUtils.isBypassModeSupported();
+    }
+
+    public static boolean isForceFastChargeSupported() {
+        return FileUtils.fileExists(FORCE_FAST_CHARGE_NODE);
+    }
+
+    public static boolean isForceFastChargeEnabled(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PREF_FORCE_FAST_CHARGE, true);
+    }
+
+    public static boolean setForceFastChargeEnabled(Context context, boolean enable) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putBoolean(PREF_FORCE_FAST_CHARGE, enable)
+                .apply();
+        return FileUtils.writeLine(FORCE_FAST_CHARGE_NODE, enable ? "1" : "0");
     }
 }

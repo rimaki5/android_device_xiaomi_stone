@@ -37,6 +37,8 @@
     <string name="fastcharge_bypass_title">バイパス充電</string>
     <string name="fastcharge_bypass_summary">充電器からデバイスに直接給電します (バッテリーの劣化を抑えます)</string>
     <string name="fastcharge_bypass_unavailable">このデバイスではバイパス充電はサポートされていません</string>
+    <string name="force_fast_charge_title">高速充電を強制</string>
+    <string name="force_fast_charge_summary">48°C未満で熱制限を回避し、PD/ターボ検出を強制します</string>
     <string name="useless_mode_title">無駄モード</string>
     <string name="useless_mode_summary">理由もなくこれを切り替えます</string>
     <string name="useless_mode_enabled_summary">無駄モードが有効です - ランダムな振動と画面のちらつきをお楽しみください！</string>
@@ -112,10 +114,11 @@
     <string name="presets_dialog_title">プリセットを選択</string>
     <string name="kcal_reset">リセット</string>
     <string name="sysfs_node_unavailable">このデバイスではサポートされていません</string>
-    <string name="charging_control_title">充電コントロール</string>
+    <string name="charging_control_title">充電</string>
+    <string name="charging_limit_switch_title">充電上限を有効にする</string>
     <string name="charging_control_summary">充電制限を設定し、充電動作をカスタマイズします</string>
     <string name="charging_control_mode_title">充電オプション</string>
-    <string name="charging_control_mode_limit_summary">充電を指定したパーセントまで制限します</string>
+    <string name="charging_control_mode_limit_summary">充電制限、バイパス充電、高速充電を管理</string>
     <string name="charging_control_limit_title">充電制限</string>
     <string name="charging_control_limit_summary">バッテリーが目標に達したら充電を停止します</string>
     <string name="refresh_tile_title">リフレッシュレート</string>
@@ -269,4 +272,5 @@
     <string name="search_settings_hint">設定を検索</string>
     <string name="search_cancel">キャンセル</string>
     <string name="search_no_results">結果が見つかりません</string>
+    <string name="charging_replug_disclaimer">一部のオプションを完全に反映するには、充電器の抜き差しが必要な場合があります。</string>
 </resources>

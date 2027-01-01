@@ -2,6 +2,7 @@
 allow system_app sysfs_thermal:file write;
 
 # Fastcharge
+allow system_app vendor_sysfs_fastcharge:dir search;
 allow system_app vendor_sysfs_fastcharge:file { getattr open read write };
 allow system_app vendor_sysfs_battery_supply:dir search;
 allow system_app vendor_sysfs_battery_supply:file { getattr open read write };

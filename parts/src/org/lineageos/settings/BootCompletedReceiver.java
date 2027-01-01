@@ -30,6 +30,7 @@ import org.lineageos.settings.R;
 import org.lineageos.settings.dirac.DiracUtils;
 import org.lineageos.settings.display.DcDimmingUtils;
 import org.lineageos.settings.display.DisplayColorUtils;
+import org.lineageos.settings.fastcharge.FastChargeUtils;
 import org.lineageos.settings.fps.FPSInfoService;
 import org.lineageos.settings.hbm.HBMUtils;
 import org.lineageos.settings.kcal.KcalController;
@@ -119,6 +120,11 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
         }
 
         org.lineageos.settings.charging.ChargingUtils.checkService(context);
+
+        if (FastChargeUtils.isForceFastChargeSupported()) {
+            boolean forceFastCharge = FastChargeUtils.isForceFastChargeEnabled(context);
+            FileUtils.writeLine(FastChargeUtils.FORCE_FAST_CHARGE_NODE, forceFastCharge ? "1" : "0");
+        }
 
         String touchPollingNode = context.getString(R.string.config_touchPollingSysNode);
         if (FileUtils.isFileWritable(touchPollingNode)) {

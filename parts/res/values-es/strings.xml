@@ -37,10 +37,13 @@
     <string name="fastcharge_bypass_title">Carga directa (Bypass)</string>
     <string name="fastcharge_bypass_summary">Alimenta el dispositivo directamente desde el cargador (puede reducir el desgaste de la batería)</string>
     <string name="fastcharge_bypass_unavailable">Carga directa no compatible en este dispositivo</string>
-    <string name="charging_control_title">Control de la carga</string>
+    <string name="force_fast_charge_title">Forzar carga rápida</string>
+    <string name="force_fast_charge_summary">Omitir el límite térmico por debajo de 48°C y forzar la detección PD/turbo</string>
+    <string name="charging_control_title">Carga</string>
+    <string name="charging_limit_switch_title">Activar límite de carga</string>
     <string name="charging_control_summary">Establece el límite de carga y personaliza el comportamiento de carga</string>
     <string name="charging_control_mode_title">Opciones de carga</string>
-    <string name="charging_control_mode_limit_summary">Limitar la carga a un porcentaje determinado</string>
+    <string name="charging_control_mode_limit_summary">Gestionar el límite de carga, carga directa y carga rápida</string>
     <string name="charging_control_limit_title">Límite de carga</string>
     <string name="charging_control_limit_summary">Detener la carga cuando la batería alcance el objetivo</string>
     <string name="useless_mode_title">Modo inútil</string>
@@ -266,4 +269,5 @@
     <string name="search_settings_hint">Buscar ajustes</string>
     <string name="search_cancel">Cancelar</string>
     <string name="search_no_results">No se encontraron resultados</string>
+    <string name="charging_replug_disclaimer">Es posible que algunas opciones requieran volver a conectar el cargador para surtir efecto.</string>
 </resources>

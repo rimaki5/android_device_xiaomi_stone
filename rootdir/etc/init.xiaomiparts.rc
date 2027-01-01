@@ -63,6 +63,9 @@ on boot
     chmod 0664 /sys/block/sde/queue/read_ahead_kb
     chmod 0664 /sys/block/sdf/queue/read_ahead_kb
 
+    chown system system /sys/kernel/fast_charge/force_fast_charge
+    chmod 0664 /sys/kernel/fast_charge/force_fast_charge
+
 # Kernel Manager - Virtual Memory (/proc/sys/vm/*)
 on property:persist.sys.kernel.admin_reserve_kbytes=*
     write /proc/sys/vm/admin_reserve_kbytes ${persist.sys.kernel.admin_reserve_kbytes}

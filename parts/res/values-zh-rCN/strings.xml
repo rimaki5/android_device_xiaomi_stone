@@ -37,6 +37,8 @@
     <string name="fastcharge_bypass_title">旁路充电</string>
     <string name="fastcharge_bypass_summary">直接从充电器为设备供电（可减少电池损耗）</string>
     <string name="fastcharge_bypass_unavailable">此设备不支持旁路充电</string>
+    <string name="force_fast_charge_title">强制快充</string>
+    <string name="force_fast_charge_summary">在48°C以下绕过温控限制并强制PD/快充检测</string>
     <string name="useless_mode_title">无用模式</string>
     <string name="useless_mode_summary">毫无理由地开启这个开关</string>
     <string name="useless_mode_enabled_summary">无用模式已开启 - 尽情体验随机震动和屏幕闪烁吧！</string>
@@ -112,10 +114,11 @@
     <string name="presets_dialog_title">选择预设</string>
     <string name="kcal_reset">重置</string>
     <string name="sysfs_node_unavailable">此设备不支持</string>
-    <string name="charging_control_title">充电控制</string>
+    <string name="charging_control_title">充电</string>
+    <string name="charging_limit_switch_title">启用充电上限</string>
     <string name="charging_control_summary">设置充电限制并自定义充电行为</string>
     <string name="charging_control_mode_title">充电选项</string>
-    <string name="charging_control_mode_limit_summary">将充电限制到指定百分比</string>
+    <string name="charging_control_mode_limit_summary">管理充电限制、旁路充电和快速充电</string>
     <string name="charging_control_limit_title">充电限制</string>
     <string name="charging_control_limit_summary">电池达到目标时停止充电</string>
     <string name="refresh_tile_title">刷新率</string>
@@ -275,4 +278,5 @@
     <string name="search_settings_hint">搜索设置</string>
     <string name="search_cancel">取消</string>
     <string name="search_no_results">未找到结果</string>
+    <string name="charging_replug_disclaimer">部分选项可能需要重新插拔充电器才能完全生效。</string>
 </resources>

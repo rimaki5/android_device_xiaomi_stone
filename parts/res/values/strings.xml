@@ -68,12 +68,15 @@
     <string name="fastcharge_bypass_title">Bypass charging</string>
     <string name="fastcharge_bypass_summary">Directly power device from charger (may reduce battery wear)</string>
     <string name="fastcharge_bypass_unavailable">Bypass charging not supported on this device</string>
+    <string name="force_fast_charge_title">Force Fast Charge</string>
+    <string name="force_fast_charge_summary">Bypass thermal limit below 48°C and force PD/turbo detection</string>
 
     <!-- Charging control -->
-    <string name="charging_control_title">Charging control</string>
+    <string name="charging_control_title">Charging</string>
+    <string name="charging_limit_switch_title">Enable charging limit</string>
     <string name="charging_control_summary">Set charging limit and customize charging behavior</string>
     <string name="charging_control_mode_title">Charging options</string>
-    <string name="charging_control_mode_limit_summary">Limit charging to a specified percentage</string>
+    <string name="charging_control_mode_limit_summary">Manage charging limit, bypass, and fast charge</string>
     <string name="charging_control_limit_title">Charging limit</string>
     <string name="charging_control_limit_summary">Stop charging when battery reaches target</string>
 
@@ -428,4 +431,5 @@
     <string name="search_settings_hint">Search settings</string>
     <string name="search_cancel">Cancel</string>
     <string name="search_no_results">No results found</string>
+    <string name="charging_replug_disclaimer">Some options may require re-plugging the charger to take full effect.</string>
 </resources>
