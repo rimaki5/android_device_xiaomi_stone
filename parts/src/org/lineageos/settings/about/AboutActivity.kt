@@ -971,7 +971,7 @@ private fun AboutScreen(onBack: () -> Unit) {
                                             onClick = {
                                                 openUrl(
                                                     context,
-                                                    "https://github.com/rimaki5/android_device_xiaomi_stone/tree/lineage-24.0/parts",
+                                                    "https://github.com/rimaki5/android_device_xiaomi_stone/tree/lineage-24.2/parts",
                                                 )
                                             },
                                         )
@@ -980,7 +980,7 @@ private fun AboutScreen(onBack: () -> Unit) {
                                             onClick = {
                                                 openUrl(
                                                     context,
-                                                    "https://github.com/rimaki5/android_device_xiaomi_stone/tree/lineage-24.0",
+                                                    "https://github.com/rimaki5/android_device_xiaomi_stone/tree/lineage-24.2",
                                                 )
                                             },
                                         )
